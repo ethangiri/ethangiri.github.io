@@ -140,7 +140,7 @@
             position: absolute;
             inset: 0;
             background:
-                linear-gradient(105deg, rgba(10,14,26,0.92) 0%, rgba(10,14,26,0.72) 42%, rgba(10,14,26,0.35) 100%),
+                linear-gradient(105deg, rgba(10,14,26,0.88) 0%, rgba(10,14,26,0.62) 45%, rgba(10,14,26,0.28) 100%),
                 url("images/clarinet.jpg") center / cover no-repeat;
             animation: heroZoom 18s ease-in-out infinite alternate;
         }
@@ -153,6 +153,7 @@
             z-index: 1;
             width: 100%;
             padding: 80px 0 72px;
+            text-shadow: 0 2px 24px rgba(10,14,26,0.65);
         }
         .hero-brand {
             font-family: 'Poppins', sans-serif;
@@ -173,7 +174,7 @@
             animation: fadeUp 0.8s ease 0.3s forwards;
         }
         .hero .lead {
-            color: var(--text-soft);
+            color: #d6dde8;
             font-size: 1.08rem;
             max-width: 440px;
             margin-bottom: 28px;
@@ -186,6 +187,13 @@
             flex-wrap: wrap;
             opacity: 0;
             animation: fadeUp 0.8s ease 0.6s forwards;
+            text-shadow: none;
+        }
+        .hero-actions .btn-ghost {
+            background: rgba(10,14,26,0.55);
+            border-color: rgba(255,255,255,0.28);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
         }
         @keyframes fadeUp {
             from { opacity: 0; transform: translateY(18px); }
@@ -264,9 +272,10 @@
             .hero { min-height: 78vh; }
             .hero-bg {
                 background:
-                    linear-gradient(180deg, rgba(10,14,26,0.55) 0%, rgba(10,14,26,0.88) 55%, rgba(10,14,26,0.96) 100%),
+                    linear-gradient(180deg, rgba(10,14,26,0.45) 0%, rgba(10,14,26,0.78) 50%, rgba(10,14,26,0.94) 100%),
                     url("images/clarinet.jpg") 60% center / cover no-repeat;
             }
+            .hero .lead { max-width: 100%; }
             .details-row { grid-template-columns: 1fr; gap: 28px; }
         }
         @media (prefers-reduced-motion: reduce) {
@@ -407,7 +416,6 @@
     </footer>
 
     <script>
-        lucide.createIcons();
         document.getElementById('year').textContent = new Date().getFullYear();
 
         const toggle = document.getElementById('navToggle');
@@ -417,11 +425,14 @@
 
         const io = new IntersectionObserver((entries) => {
             entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-        }, { threshold: 0.12 });
+        }, { threshold: 0.08 });
         document.querySelectorAll('.reveal').forEach((el, i) => {
             el.style.transitionDelay = (i % 4 * 60) + 'ms';
             io.observe(el);
         });
+
+        // Icons last — never block nav / reveal if the CDN fails
+        try { if (window.lucide) lucide.createIcons(); } catch (e) {}
     </script>
 </body>
 </html>
