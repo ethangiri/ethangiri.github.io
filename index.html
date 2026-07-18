@@ -598,9 +598,6 @@
     </footer>
 
     <script>
-        // Lucide icons
-        lucide.createIcons();
-
         // Footer year
         document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -645,6 +642,8 @@
             el.style.transitionDelay = (i % 4 * 60) + 'ms';
             io.observe(el);
         });
+
+        try { if (window.lucide) lucide.createIcons(); } catch (e) {}
     </script>
 </body>
 </html>
