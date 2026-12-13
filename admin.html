@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Availability — Ethan Giri</title>
+  <link rel="stylesheet" href="booking.css">
+  <link rel="stylesheet" href="nav.css">
+  <link rel="stylesheet" href="look.css">
+  <script src="https://unpkg.com/lucide@1.91.0"></script>
+</head>
+<body>
+  <nav aria-label="Main">
+    <div class="wrap nav-inner">
+      <a href="index.html" class="brand">Ethan Giri<span class="dot">.</span></a>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html#music">Music</a>
+        <a href="index.html#about">About</a>
+        <a href="lessons.html">Clarinet</a>
+        <a href="math.html">Math</a>
+        <div class="nav-book">
+          <button type="button" class="nav-cta" id="bookToggle" aria-expanded="false" aria-haspopup="true" aria-controls="bookMenu">Book</button>
+          <div class="book-menu" id="bookMenu" hidden>
+            <a href="lessons.html#book">Clarinet lessons</a>
+            <a href="math.html#book">Math tutoring</a>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks">
+        <span class="nav-toggle-bars" aria-hidden="true"></span>
+        <span class="nav-toggle-label">Menu</span>
+      </button>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="wrap">
+      <span class="eyebrow">Availability</span>
+      <h1>Open the time you can teach.</h1>
+      <p class="lead">Add a stretch of free time. It splits into 1-hour lessons with 30 minutes between them so you can travel between houses. Math and clarinet share these lessons. Times are Arizona time.</p>
+    </div>
+  </header>
+
+  <section>
+    <div class="wrap">
+      <div class="card" id="loginCard">
+        <h2>Sign in</h2>
+        <form id="loginForm">
+          <label>Password
+            <input name="password" type="password" required autocomplete="current-password" maxlength="200">
+          </label>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Continue</button>
+          </div>
+        </form>
+        <p class="msg" id="loginStatus" role="status"></p>
+      </div>
+
+      <div id="editor" hidden>
+        <div class="card">
+          <div class="week-bar">
+            <button type="button" class="btn btn-ghost small" id="prevWeek">Previous</button>
+            <h3 id="weekLabel">This week</h3>
+            <button type="button" class="btn btn-ghost small" id="nextWeek">Next</button>
+          </div>
+          <form id="windowForm" class="add-stretch">
+            <label>Day
+              <select id="windowDate" required></select>
+            </label>
+            <label>From
+              <select id="windowStart" required></select>
+            </label>
+            <label>To
+              <select id="windowEnd" required></select>
+            </label>
+            <button type="submit" class="btn btn-primary">Add free time</button>
+          </form>
+          <p class="legend">A stretch from 3:15–5:45 PM becomes 3:15–4:15 and 4:45–5:45. An outline is open. A filled hour is reserved.</p>
+          <div id="calendar"></div>
+          <p class="msg" id="status" role="status"></p>
+          <div class="reserve detail" id="detail" hidden>
+            <h3 id="detailTitle"></h3>
+            <p id="detailService" class="eyebrow"></p>
+            <p id="detailName"></p>
+            <p><a id="detailEmail" href=""></a></p>
+            <p id="detailPhone"></p>
+            <p id="detailTopic"></p>
+            <div class="form-actions">
+              <button type="button" class="btn danger" id="cancelBooking">Cancel reservation</button>
+              <button type="button" class="btn btn-ghost" id="closeDetail">Close</button>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-ghost small" id="logout">Sign out</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="nav.js"></script>
+  <script src="booking.js"></script>
+  <script>
+    try { if (window.lucide) lucide.createIcons(); } catch (e) {}
+
+    const { api, mondayOf, addDays, phoenixToday, formatSlot, formatWeek, formatRange, formatSpan, dateKey, weekDates, longDay, serviceLabel } = window.Tutoring;
+    const loginCard = document.getElementById("loginCard");
+    const editor = document.getElementById("editor");
+    const calendar = document.getElementById("calendar");
+    const weekLabel = document.getElementById("weekLabel");
+    const status = document.getElementById("status");
+    const detail = document.getElementById("detail");
+    let monday = mondayOf(phoenixToday());
+    let slots = [];
+    let windows = [];
+    let active = null;
+    let busy = false;
+
+    function minutesLabel(minutes) {
+      const hour = Math.floor(minutes / 60);
+      const minute = String(minutes % 60).padStart(2, "0");
+      const suffix = hour < 12 ? "AM" : "PM";
+      const clock = hour % 12 === 0 ? 12 : hour % 12;
+      return `${clock}:${minute} ${suffix}`;
+    }
+
+    function fillTimes(select, selected) {
+      select.replaceChildren();
+      for (let minutes = 8 * 60; minutes <= 21 * 60; minutes += 15) {
+        const option = document.createElement("option");
+        option.value = String(minutes);
+        option.textContent = minutesLabel(minutes);
+        if (minutes === selected) option.selected = true;
+        select.append(option);
+      }
+    }
+
+    function setStatus(text, kind) {
+      status.textContent = text;
+      status.className = kind ? `msg ${kind}` : "msg";
+    }
+
+    function showLogin(message) {
+      editor.hidden = true;
+      loginCard.hidden = false;
+      document.getElementById("loginStatus").textContent = message || "";
+      document.getElementById("loginStatus").className = message ? "msg error" : "msg";
+    }
+
+    function render() {
+      weekLabel.textContent = formatWeek(monday);
+      document.getElementById("prevWeek").disabled = addDays(monday, -7) < addDays(mondayOf(phoenixToday()), -7);
+      document.getElementById("nextWeek").disabled = addDays(monday, 7) > addDays(phoenixToday(), 49);
+      const dateSelect = document.getElementById("windowDate");
+      const previousDate = dateSelect.value;
+      dateSelect.replaceChildren();
+      for (const date of weekDates(monday)) {
+        const option = document.createElement("option");
+        option.value = date;
+        option.textContent = longDay(date);
+        dateSelect.append(option);
+      }
+      if ([...dateSelect.options].some((option) => option.value === previousDate)) dateSelect.value = previousDate;
+
+      const wrap = document.createElement("div");
+      wrap.className = "day-list";
+      for (const date of weekDates(monday)) {
+        const dayWindows = windows.filter((item) => dateKey(item.startsAt) === date);
+        if (!dayWindows.length) continue;
+        const section = document.createElement("section");
+        const heading = document.createElement("h4");
+        heading.textContent = longDay(date);
+        section.append(heading);
+        for (const item of dayWindows) {
+          const box = document.createElement("div");
+          box.className = "stretch";
+          const head = document.createElement("div");
+          head.className = "stretch-head";
+          const title = document.createElement("strong");
+          title.textContent = formatSpan(item.startsAt, item.endsAt);
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "btn btn-ghost small";
+          remove.textContent = "Remove";
+          remove.addEventListener("click", () => {
+            if (!confirm("Remove this stretch? Open hours in it will close.")) return;
+            mutate("DELETE", `/api/admin/windows/${item.id}`);
+          });
+          head.append(title, remove);
+          const chips = document.createElement("div");
+          chips.className = "hour-chips";
+          for (const slot of slots.filter((slot) => slot.windowId === item.id)) {
+            const button = document.createElement("button");
+            button.type = "button";
+            if (slot.status === "booked") {
+              button.className = "slot booked";
+              const name = (slot.booking && slot.booking.studentName.split(" ")[0]) || "Booked";
+              button.textContent = `${formatRange(slot.startsAt)} ${name}`;
+              button.setAttribute("aria-label", `${serviceLabel(slot.booking && slot.booking.service)} reservation at ${formatSlot(slot.startsAt)}`);
+              button.addEventListener("click", () => showDetail(slot));
+            } else {
+              const open = document.createElement("span");
+              open.className = "slot open";
+              open.textContent = formatRange(slot.startsAt);
+              chips.append(open);
+              continue;
+            }
+            chips.append(button);
+          }
+          box.append(head, chips);
+          section.append(box);
+        }
+        wrap.append(section);
+      }
+      calendar.replaceChildren(wrap);
+    }
+
+    function showDetail(slot) {
+      active = slot;
+      const booking = slot.booking || {};
+      detail.hidden = false;
+      document.getElementById("detailTitle").textContent = formatSlot(slot.startsAt);
+      document.getElementById("detailService").textContent = serviceLabel(booking.service);
+      document.getElementById("detailName").textContent = booking.studentName || "";
+      const email = document.getElementById("detailEmail");
+      email.textContent = booking.email || "";
+      email.href = booking.email ? `mailto:${encodeURIComponent(booking.email)}` : "#";
+      document.getElementById("detailPhone").textContent = booking.phone || "";
+      const topic = document.getElementById("detailTopic");
+      const note = booking.topic || "";
+      topic.hidden = !note;
+      topic.textContent = note ? `${booking.service === "music" ? "Note" : "Topics"}: ${note}` : "";
+    }
+
+    async function load() {
+      setStatus("Loading your hours…");
+      try {
+        const data = await api(`/api/admin/slots?from=${monday}&to=${addDays(monday, 7)}`, { auth: true });
+        slots = data.slots;
+        windows = data.windows;
+        const open = data.slots.filter((slot) => slot.status === "open").length;
+        const booked = data.slots.filter((slot) => slot.status === "booked").length;
+        setStatus(`${open} open, ${booked} reserved this week.`);
+        render();
+        loginCard.hidden = true;
+        editor.hidden = false;
+      } catch (error) {
+        if (error.status === 401) {
+          sessionStorage.removeItem("tutoringAdmin");
+          showLogin(error.message);
+          return;
+        }
+        setStatus(error.message, "error");
+      }
+    }
+
+    async function mutate(method, path, json) {
+      if (busy) return;
+      busy = true;
+      setStatus("Saving…");
+      try {
+        await api(path, { method, json, auth: true });
+        detail.hidden = true;
+        await load();
+      } catch (error) {
+        if (error.status === 401) {
+          sessionStorage.removeItem("tutoringAdmin");
+          showLogin(error.message);
+        } else {
+          setStatus(error.message, "error");
+          await load();
+        }
+      } finally {
+        busy = false;
+      }
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const password = new FormData(event.target).get("password");
+      document.getElementById("loginStatus").textContent = "Checking…";
+      document.getElementById("loginStatus").className = "msg";
+      try {
+        const data = await api("/api/admin/login", { method: "POST", json: { password } });
+        sessionStorage.setItem("tutoringAdmin", data.token);
+        event.target.reset();
+        await load();
+      } catch (error) {
+        document.getElementById("loginStatus").textContent = error.message;
+        document.getElementById("loginStatus").className = "msg error";
+      }
+    });
+
+    fillTimes(document.getElementById("windowStart"), 15 * 60);
+    fillTimes(document.getElementById("windowEnd"), 18 * 60);
+    document.getElementById("windowForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const date = document.getElementById("windowDate").value;
+      const startMinutes = Number(document.getElementById("windowStart").value);
+      const endMinutes = Number(document.getElementById("windowEnd").value);
+      mutate("POST", "/api/admin/windows", { date, startMinutes, endMinutes });
+    });
+    document.getElementById("prevWeek").addEventListener("click", () => {
+      const prev = addDays(monday, -7);
+      if (prev < addDays(mondayOf(phoenixToday()), -7)) return;
+      monday = prev;
+      detail.hidden = true;
+      load();
+    });
+    document.getElementById("nextWeek").addEventListener("click", () => {
+      if (addDays(monday, 7) > addDays(phoenixToday(), 49)) return;
+      monday = addDays(monday, 7);
+      detail.hidden = true;
+      load();
+    });
+    document.getElementById("closeDetail").addEventListener("click", () => { detail.hidden = true; });
+    document.getElementById("cancelBooking").addEventListener("click", () => {
+      if (!active || !active.booking) return;
+      if (!confirm(`Cancel ${active.booking.studentName}'s hour? The block becomes open again.`)) return;
+      mutate("POST", `/api/admin/bookings/${active.booking.id}/cancel`);
+    });
+    document.getElementById("logout").addEventListener("click", () => {
+      sessionStorage.removeItem("tutoringAdmin");
+      showLogin("");
+    });
+
+    matchMedia("(max-width: 700px)").addEventListener("change", () => {
+      if (!editor.hidden) render();
+    });
+    if (sessionStorage.getItem("tutoringAdmin")) load();
+  </script>
+</body>
+</html>

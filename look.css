@@ -1,0 +1,211 @@
+/* Editorial system. Type carries the page. Panels are rules, not glass cards. */
+:root {
+  --display: "Avenir Next Condensed", "Arial Narrow", Impact, sans-serif;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.eyebrow::before {
+  content: "";
+  width: 18px;
+  height: 1px;
+  background: var(--mint, #e4c48a);
+}
+
+.section-head { margin-bottom: 36px; }
+.section-head h2,
+.contact-card h2,
+.lead-card h3,
+.achv-list .t,
+.stat-num,
+.detail-item .value,
+.cred h3,
+.gpa-banner .big {
+  font-family: var(--display);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  line-height: 0.9;
+}
+.section-head h2,
+.contact-card h2 {
+  font-size: clamp(2.2rem, 5.6vw, 4.1rem);
+  margin-top: 16px;
+  line-height: 1;
+}
+.section-head p { max-width: 36rem; }
+
+.btn {
+  border-radius: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.btn-primary:hover { transform: none; background: #f0d7a8; }
+.btn-ghost:hover { transform: none; }
+
+.card,
+.stat-card,
+.audio-ph,
+.gpa-banner,
+.stretch,
+input,
+textarea,
+select,
+.book-menu,
+.slot,
+.subject,
+.badge {
+  border-radius: 0;
+}
+
+.card {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.spotlight-grid { gap: 0 32px; }
+.stat-card {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--border);
+  padding: 22px 0 8px;
+}
+.stat-card:hover { transform: none; border-color: var(--border); }
+.stat-num { font-size: clamp(1.5rem, 2.2vw, 2rem); }
+.stat-label {
+  margin-top: 8px;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.tabs {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 0;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.tab {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  margin-bottom: -1px;
+  flex: 0 0 auto;
+  padding: 14px 22px 14px 0;
+  color: var(--text-dim);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.tab:hover { color: var(--text); border-color: transparent; }
+.tab.active {
+  background: transparent;
+  color: var(--mint, #e4c48a);
+  border-bottom-color: var(--mint, #e4c48a);
+}
+
+.achv-list { gap: 0; }
+.achv-list li {
+  border-top: 1px solid var(--border);
+  padding: 18px 0;
+}
+.achv-list .t { font-size: clamp(1.1rem, 1.7vw, 1.4rem); }
+.achv-list .d { margin-top: 6px; }
+
+.audio-ph {
+  align-self: start;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--border);
+  padding: 18px 0;
+}
+.audio-ph .note {
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.lead-grid { gap: 0 48px; }
+.lead-card {
+  border-top: 1px solid var(--border);
+  padding: 26px 0 10px;
+}
+.lead-card .tag {
+  background: transparent;
+  padding: 0;
+  letter-spacing: 0.14em;
+}
+.lead-card h3 { font-size: clamp(1.4rem, 2.5vw, 1.85rem); }
+.lead-card .head { margin-bottom: 8px; }
+
+.acad-card {
+  border-top: 1px solid var(--border);
+  padding-top: 26px;
+}
+.acad-card .head h3 {
+  font-family: var(--display);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  font-size: 1.45rem;
+  line-height: 0.95;
+}
+.course .score {
+  background: transparent;
+  padding: 0;
+  letter-spacing: 0.08em;
+}
+.gpa-banner {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  padding: 18px 0 0;
+}
+.gpa-banner .big { font-size: 2.9rem; }
+
+.contact-card {
+  text-align: left;
+  border-top: 1px solid var(--border);
+  padding: 48px 0 0;
+}
+.contact-actions { justify-content: flex-start; }
+
+.detail-item .value { font-size: clamp(2.4rem, 5vw, 3.6rem); }
+.details-row { border-top: 0; }
+
+.cred-grid { gap: 0 40px; }
+.cred {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--border);
+  padding: 20px 0 8px;
+}
+.cred h3 { font-size: 1.45rem; margin-bottom: 8px; }
+.subject {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--mint, #e4c48a);
+  padding: 6px 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+#loginCard,
+#editor > .card {
+  border-top: 1px solid var(--border);
+  padding-top: 28px;
+}

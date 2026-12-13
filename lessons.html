@@ -15,31 +15,29 @@
 
     <title>Clarinet Lessons — Ethan Giri</title>
     <meta name="description" content="Beginner and intermediate clarinet lessons for school kids with Ethan Giri, a Basha High School student — $30/hour. Travel within 5 miles of Basha High School.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="booking.css">
+    <script src="https://unpkg.com/lucide@1.91.0"></script>
     <style>
         :root {
-            --bg: #0a0e1a;
-            --bg-2: #0f1629;
-            --surface: rgba(255, 255, 255, 0.04);
-            --surface-strong: rgba(255, 255, 255, 0.07);
-            --border: rgba(255, 255, 255, 0.09);
-            --border-strong: rgba(255, 255, 255, 0.16);
-            --text: #f1f5f9;
-            --text-soft: #aab4c5;
-            --text-dim: #6b7689;
-            --blue: #3b82f6;
-            --mint: #2dd4bf;
-            --purple: #a855f7;
-            --grad: linear-gradient(120deg, #3b82f6 0%, #2dd4bf 55%, #a855f7 100%);
+            --bg: #0c0b0a;
+            --bg-2: #161310;
+            --surface: rgba(246, 241, 231, 0.05);
+            --surface-strong: rgba(246, 241, 231, 0.09);
+            --border: rgba(246, 241, 231, 0.14);
+            --border-strong: rgba(246, 241, 231, 0.28);
+            --text: #f6f1e7;
+            --text-soft: #c8bfb2;
+            --text-dim: #9a9084;
+            --blue: #e4c48a;
+            --mint: #e4c48a;
+            --purple: #f0d7a8;
+            --grad: #e4c48a;
             --maxw: 1080px;
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         html { scroll-behavior: smooth; }
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-family: "Avenir Next", "Helvetica Neue", "Segoe UI", sans-serif;
             background: var(--bg);
             color: var(--text);
             line-height: 1.65;
@@ -52,12 +50,9 @@
             inset: 0;
             z-index: -1;
             background:
-                radial-gradient(700px 500px at 12% -5%, rgba(59,130,246,0.18), transparent 60%),
-                radial-gradient(680px 520px at 92% 8%, rgba(168,85,247,0.16), transparent 60%),
-                radial-gradient(900px 700px at 50% 110%, rgba(45,212,191,0.12), transparent 60%),
                 var(--bg);
         }
-        h1, h2, h3, .brand, .btn { font-family: 'Poppins', sans-serif; }
+        h1, h2, h3, .brand, .btn { font-family: inherit; }
         a { color: inherit; text-decoration: none; }
         section { padding: 92px 0; }
         .wrap { width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
@@ -68,7 +63,7 @@
             -webkit-text-fill-color: transparent;
         }
         .eyebrow {
-            font-family: 'Poppins', sans-serif;
+            font-family: inherit;
             font-size: 0.78rem;
             font-weight: 600;
             letter-spacing: 0.22em;
@@ -81,40 +76,13 @@
 
         .lucide, [data-lucide] { width: 1em; height: 1em; stroke-width: 2; }
 
-        /* Nav */
-        nav {
-            position: sticky;
-            top: 0;
-            z-index: 50;
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            background: rgba(10, 14, 26, 0.6);
-            border-bottom: 1px solid var(--border);
-        }
-        .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 66px; }
-        .brand { font-weight: 700; font-size: 1.15rem; letter-spacing: 0.5px; }
-        .brand .dot { color: var(--mint); }
-        .nav-links { display: flex; gap: 30px; align-items: center; }
-        .nav-links a { color: var(--text-soft); font-size: 0.92rem; font-weight: 500; transition: color 0.2s; }
-        .nav-links a:hover { color: var(--text); }
-        .nav-cta {
-            padding: 9px 18px;
-            border-radius: 999px;
-            background: var(--grad);
-            color: #06101f !important;
-            font-weight: 600;
-            font-family: 'Poppins', sans-serif;
-            font-size: 0.88rem;
-        }
-        .nav-toggle { display: none; background: none; border: 0; color: var(--text); font-size: 1.5rem; cursor: pointer; }
-
         /* Buttons */
         .btn {
             display: inline-flex;
             align-items: center;
             gap: 9px;
             padding: 13px 24px;
-            border-radius: 999px;
+            border-radius: 0;
             font-weight: 600;
             font-size: 0.95rem;
             cursor: pointer;
@@ -122,83 +90,29 @@
             transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s;
         }
         .btn svg { width: 18px; height: 18px; }
-        .btn-primary { background: var(--grad); color: #06101f; box-shadow: 0 10px 30px rgba(59,130,246,0.3); }
-        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(59,130,246,0.4); }
+        .btn-primary { background: var(--grad); color: #1a140c; }
+        .btn-primary:hover { background: #f0d7a8; }
         .btn-ghost { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
         .btn-ghost:hover { background: var(--surface-strong); transform: translateY(-2px); }
 
-        /* Full-bleed hero */
-        .hero {
-            position: relative;
-            min-height: calc(100vh - 66px);
-            display: flex;
-            align-items: flex-end;
-            padding: 0;
-            overflow: hidden;
-        }
-        .hero-bg {
-            position: absolute;
-            inset: 0;
-            background:
-                linear-gradient(105deg, rgba(10,14,26,0.88) 0%, rgba(10,14,26,0.62) 45%, rgba(10,14,26,0.28) 100%),
-                url("images/clarinet.jpg") center / cover no-repeat;
-            animation: heroZoom 18s ease-in-out infinite alternate;
-        }
-        @keyframes heroZoom {
-            from { transform: scale(1); }
-            to { transform: scale(1.06); }
-        }
-        .hero-content {
-            position: relative;
-            z-index: 1;
-            width: 100%;
-            padding: 80px 0 72px;
-            text-shadow: 0 2px 24px rgba(10,14,26,0.65);
-        }
-        .hero-brand {
-            font-family: 'Poppins', sans-serif;
-            font-size: clamp(2.4rem, 6vw, 4rem);
-            font-weight: 800;
-            line-height: 1.05;
-            letter-spacing: -1px;
-            margin-bottom: 18px;
-            opacity: 0;
-            animation: fadeUp 0.8s ease 0.15s forwards;
-        }
+        /* Type-led hero; the photograph sits below as a picture */
+        .hero { padding: 48px 0 40px; }
+        .hero .kicker { margin: 0 0 18px; font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mint); }
         .hero h1 {
-            font-size: clamp(1.35rem, 3vw, 1.85rem);
-            font-weight: 600;
-            color: var(--mint);
-            margin-bottom: 14px;
-            opacity: 0;
-            animation: fadeUp 0.8s ease 0.3s forwards;
+            font-family: "Avenir Next Condensed", "Arial Narrow", Impact, sans-serif;
+            font-weight: 800;
+            font-size: clamp(3.6rem, 11vw, 7.4rem);
+            line-height: 0.82;
+            letter-spacing: -0.04em;
+            text-transform: uppercase;
+            color: var(--text);
         }
-        .hero .lead {
-            color: #d6dde8;
-            font-size: 1.08rem;
-            max-width: 440px;
-            margin-bottom: 28px;
-            opacity: 0;
-            animation: fadeUp 0.8s ease 0.45s forwards;
-        }
-        .hero-actions {
-            display: flex;
-            gap: 14px;
-            flex-wrap: wrap;
-            opacity: 0;
-            animation: fadeUp 0.8s ease 0.6s forwards;
-            text-shadow: none;
-        }
-        .hero-actions .btn-ghost {
-            background: rgba(10,14,26,0.55);
-            border-color: rgba(255,255,255,0.28);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-        }
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(18px); }
-            to { opacity: 1; transform: none; }
-        }
+        .hero h1 span { display: block; }
+        .hero .lead { color: var(--text-soft); font-size: 1.05rem; max-width: 36rem; margin-top: 22px; }
+        .hero-actions { display: flex; gap: 10px; margin-top: 26px; flex-wrap: wrap; }
+        .hero .btn-ghost { background: transparent; border-color: rgba(246,241,231,0.35); }
+        .still { margin: 0; }
+        .still img { display: block; width: 100%; height: min(46vh, 460px); object-fit: cover; object-position: 62% center; }
 
         /* Details row */
         .details-row {
@@ -210,7 +124,7 @@
             padding: 40px 0;
         }
         .detail-item .label {
-            font-family: 'Poppins', sans-serif;
+            font-family: inherit;
             font-size: 0.78rem;
             font-weight: 600;
             letter-spacing: 0.18em;
@@ -219,7 +133,7 @@
             margin-bottom: 10px;
         }
         .detail-item .value {
-            font-family: 'Poppins', sans-serif;
+            font-family: inherit;
             font-size: clamp(1.5rem, 3vw, 2rem);
             font-weight: 700;
             line-height: 1.2;
@@ -244,7 +158,7 @@
         .achv-list li { display: flex; gap: 13px; align-items: flex-start; }
         .achv-list .mk { color: var(--mint); flex-shrink: 0; margin-top: 3px; }
         .achv-list .mk svg { width: 19px; height: 19px; }
-        .achv-list .t { font-weight: 600; color: var(--text); font-family: 'Poppins', sans-serif; font-size: 0.98rem; }
+        .achv-list .t { font-weight: 600; color: var(--text); font-family: inherit; font-size: 0.98rem; }
         .achv-list .d { color: var(--text-soft); font-size: 0.92rem; }
 
         /* Contact */
@@ -263,60 +177,50 @@
 
         @media (max-width: 700px) {
             section { padding: 64px 0; }
-            .nav-links { display: none; }
-            .nav-toggle { display: block; }
-            .nav-links.open {
-                display: flex; flex-direction: column; position: absolute; top: 66px; left: 0; right: 0;
-                background: rgba(10,14,26,0.97); padding: 18px 24px; gap: 18px; border-bottom: 1px solid var(--border);
-            }
-            .hero { min-height: 78vh; }
-            .hero-bg {
-                background:
-                    linear-gradient(180deg, rgba(10,14,26,0.45) 0%, rgba(10,14,26,0.78) 50%, rgba(10,14,26,0.94) 100%),
-                    url("images/clarinet.jpg") 60% center / cover no-repeat;
-            }
             .hero .lead { max-width: 100%; }
             .details-row { grid-template-columns: 1fr; gap: 28px; }
         }
         @media (prefers-reduced-motion: reduce) {
             .reveal { opacity: 1; transform: none; transition: none; }
-            .hero-bg { animation: none; }
-            .hero-brand, .hero h1, .hero .lead, .hero-actions {
-                opacity: 1; animation: none;
-            }
             * { scroll-behavior: auto; }
         }
     </style>
+    <link rel="stylesheet" href="nav.css">
+    <link rel="stylesheet" href="look.css">
 </head>
 <body>
-    <nav>
+    <nav aria-label="Main">
         <div class="wrap nav-inner">
             <a href="index.html" class="brand">Ethan Giri<span class="dot">.</span></a>
             <div class="nav-links" id="navLinks">
-                <a href="index.html">Home</a>
                 <a href="index.html#music">Music</a>
-                <a href="#experience">Experience</a>
-                <a href="#contact" class="nav-cta">Book a Lesson</a>
+                <a href="index.html#about">About</a>
+                <a href="lessons.html" aria-current="page">Clarinet</a>
+                <a href="math.html">Math</a>
+                <a href="#book" class="nav-cta">Book</a>
             </div>
-            <button class="nav-toggle" id="navToggle" aria-label="Toggle menu"><i data-lucide="menu"></i></button>
+            <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks">
+                <span class="nav-toggle-bars" aria-hidden="true"></span>
+                <span class="nav-toggle-label">Menu</span>
+            </button>
         </div>
     </nav>
 
     <!-- HERO -->
     <header class="hero">
-        <div class="hero-bg" role="img" aria-label="Close-up of a black and silver clarinet"></div>
-        <div class="hero-content">
-            <div class="wrap">
-                <div class="hero-brand">Ethan Giri<span class="dot" style="color:var(--mint)">.</span></div>
-                <h1>Clarinet Lessons</h1>
-                <p class="lead">A Basha High School student teaching beginner and intermediate school kids — patient, peer-friendly lessons grounded in real band experience, including Carnegie Hall.</p>
-                <div class="hero-actions">
-                    <a href="mailto:giri.ethan@gmail.com" class="btn btn-primary"><i data-lucide="mail"></i> Email Me</a>
-                    <a href="tel:6025516373" class="btn btn-ghost"><i data-lucide="phone"></i> Call to Book</a>
-                </div>
+        <div class="wrap">
+            <p class="kicker">Ethan Giri</p>
+            <h1><span>Clarinet</span><span>Lessons</span></h1>
+            <p class="lead">A Basha High School student teaching beginner and intermediate school kids — patient, peer-friendly lessons grounded in real band experience, including Carnegie Hall.</p>
+            <div class="hero-actions">
+                <a href="#book" class="btn btn-primary"><i data-lucide="calendar"></i> Reserve an hour</a>
+                <a href="tel:6025516373" class="btn btn-ghost"><i data-lucide="phone"></i> Call to Book</a>
             </div>
         </div>
     </header>
+    <figure class="still">
+        <img src="images/clarinet.jpg" alt="Close-up of a black and silver clarinet">
+    </figure>
 
     <!-- DETAILS -->
     <section id="details">
@@ -347,42 +251,36 @@
             <div class="card reveal">
                 <ul class="achv-list">
                     <li>
-                        <span class="mk"><i data-lucide="award"></i></span>
                         <div>
                             <div class="t">Carnegie Hall Soloist</div>
                             <div class="d">Featured with the Basha Symphony Orchestra through the National Concerts Program (10th grade).</div>
                         </div>
                     </li>
                     <li>
-                        <span class="mk"><i data-lucide="badge-check"></i></span>
                         <div>
                             <div class="t">Arizona All-State Band</div>
                             <div class="d">Auditioned in for 8th, 9th, and 10th grade, plus the top Concert Ensemble at Basha (9th).</div>
                         </div>
                     </li>
                     <li>
-                        <span class="mk"><i data-lucide="star"></i></span>
                         <div>
                             <div class="t">Outstanding Performer of the Year</div>
                             <div class="d">Awarded in 9th grade.</div>
                         </div>
                     </li>
                     <li>
-                        <span class="mk"><i data-lucide="users"></i></span>
                         <div>
                             <div class="t">Featured Clarinet Quartet</div>
                             <div class="d">Spotlighted role in the 10th-grade Basha Bear Regiment marching production.</div>
                         </div>
                     </li>
                     <li>
-                        <span class="mk"><i data-lucide="heart-handshake"></i></span>
                         <div>
                             <div class="t">Mentorship &amp; Instruction</div>
                             <div class="d">Experienced coaching peers and younger students — patient, clear teaching that clicks with school-age beginners and intermediate players.</div>
                         </div>
                     </li>
                     <li>
-                        <span class="mk"><i data-lucide="flag"></i></span>
                         <div>
                             <div class="t">Band Council President</div>
                             <div class="d">Appointed for 2026–27 — coordinating recruitment, mentorship, and organization for the Basha Bands.</div>
@@ -393,13 +291,66 @@
         </div>
     </section>
 
+    <!-- SCHEDULE -->
+    <section id="book">
+        <div class="wrap">
+            <div class="section-head reveal">
+                <span class="eyebrow">Schedule</span>
+                <h2>Reserve a 1-hour lesson</h2>
+                <p>These times are shared with math tutoring, in Arizona time. Each one is an hour, with 30 minutes between lessons for travel. Reserving one holds it for clarinet. One email address can hold two upcoming lessons.</p>
+            </div>
+            <div class="card reveal">
+                <div class="week-bar">
+                    <button type="button" class="btn btn-ghost small" id="prevWeek">Previous</button>
+                    <h3 id="weekLabel">This week</h3>
+                    <button type="button" class="btn btn-ghost small" id="nextWeek">Next</button>
+                </div>
+                <p class="legend">Each button is a 1-hour lesson. The space between them is Ethan’s travel time.</p>
+                <div class="cal-scroll" id="calendar"></div>
+                <p class="msg" id="status" role="status"></p>
+                <div class="reserve" id="reserve" hidden>
+                    <h3 id="reserveTitle"></h3>
+                    <form id="reserveForm">
+                        <div class="form-grid">
+                            <label>Student name
+                                <input name="studentName" required maxlength="80" autocomplete="off">
+                            </label>
+                            <label>Email
+                                <input name="email" type="email" required maxlength="120" autocomplete="email">
+                            </label>
+                            <label>Phone <span style="font-weight:500;color:var(--text-dim)">(optional)</span>
+                                <input name="phone" type="tel" maxlength="30" autocomplete="tel">
+                            </label>
+                            <label class="wide">Note for Ethan <span style="font-weight:500;color:var(--text-dim)">(optional)</span>
+                                <textarea name="topic" maxlength="300" placeholder="Anything you’d like him to know"></textarea>
+                            </label>
+                        </div>
+                        <div id="turnstile"></div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary" id="reserveBtn">Reserve this hour</button>
+                            <button type="button" class="btn btn-ghost" id="cancelPick">Not this hour</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="reserve" id="confirmed" hidden>
+                    <h3>You're booked</h3>
+                    <p class="msg ok" id="confirmedText"></p>
+                    <div class="form-actions">
+                        <a class="btn btn-primary" id="icsLink" href="#" download="clarinet-lesson.ics">Add to calendar</a>
+                    </div>
+                </div>
+                <noscript><p class="msg">Turn on JavaScript to see open hours, or email giri.ethan@gmail.com.</p></noscript>
+            </div>
+        </div>
+    </section>
+
     <!-- CONTACT -->
     <section id="contact">
         <div class="wrap">
             <div class="card contact-card reveal">
                 <span class="eyebrow">Book a Lesson</span>
                 <h2>Ready to start?</h2>
-                <p>Looking for a high school clarinet teacher for a beginner or intermediate student? Reach out to schedule — in-home within 5 miles of Basha High School.</p>
+                <p>Prefer to write or call instead of using the calendar? Lessons are in-home within 5 miles of Basha High School.</p>
                 <div class="contact-actions">
                     <a href="mailto:giri.ethan@gmail.com" class="btn btn-primary"><i data-lucide="mail"></i> giri.ethan@gmail.com</a>
                     <a href="tel:6025516373" class="btn btn-ghost"><i data-lucide="phone"></i> (602) 551-6373</a>
@@ -415,13 +366,10 @@
         </div>
     </footer>
 
+    <script src="nav.js"></script>
+    <script src="booking.js"></script>
     <script>
         document.getElementById('year').textContent = new Date().getFullYear();
-
-        const toggle = document.getElementById('navToggle');
-        const links = document.getElementById('navLinks');
-        toggle.addEventListener('click', () => links.classList.toggle('open'));
-        links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => links.classList.remove('open')));
 
         const io = new IntersectionObserver((entries) => {
             entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
@@ -433,6 +381,11 @@
 
         // Icons last — never block nav / reveal if the CDN fails
         try { if (window.lucide) lucide.createIcons(); } catch (e) {}
+
+        window.Tutoring.mountPublicCalendar({
+            service: "music",
+            summary: "Clarinet lesson with Ethan Giri",
+        });
     </script>
 </body>
 </html>

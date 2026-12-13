@@ -1,0 +1,1 @@
+ALTER TABLE bookings ADD COLUMN service TEXT NOT NULL DEFAULT 'math';

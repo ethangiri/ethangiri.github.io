@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-MSKV5YYMDM"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-MSKV5YYMDM');
+  </script>
+  <title>Math Tutoring — Ethan Giri</title>
+  <meta name="description" content="One-hour math tutoring with Ethan Giri, a Basha High School student in AP Calculus BC. See credentials and reserve an open hour.">
+  <link rel="stylesheet" href="booking.css">
+  <link rel="stylesheet" href="nav.css">
+  <link rel="stylesheet" href="look.css">
+  <script src="https://unpkg.com/lucide@1.91.0"></script>
+</head>
+<body>
+  <nav aria-label="Main">
+    <div class="wrap nav-inner">
+      <a href="index.html" class="brand">Ethan Giri<span class="dot">.</span></a>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html#music">Music</a>
+        <a href="index.html#about">About</a>
+        <a href="lessons.html">Clarinet</a>
+        <a href="math.html" aria-current="page">Math</a>
+        <a href="#book" class="nav-cta">Book</a>
+      </div>
+      <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks">
+        <span class="nav-toggle-bars" aria-hidden="true"></span>
+        <span class="nav-toggle-label">Menu</span>
+      </button>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="wrap">
+      <p class="kicker">Basha High School · Class of 2028</p>
+      <h1><span>Math</span><span>Tutoring</span></h1>
+      <p class="lead">One-hour sessions in algebra, geometry, precalculus, and calculus. Choose an open block below and that hour is held for you.</p>
+      <div class="hero-actions">
+        <a href="#book" class="btn btn-primary"><i data-lucide="calendar"></i> Reserve an hour</a>
+        <a href="#credentials" class="btn btn-ghost"><i data-lucide="graduation-cap"></i> Credentials</a>
+      </div>
+    </div>
+  </header>
+
+  <section id="credentials">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Credentials</span>
+        <h2>Math background</h2>
+        <p>Coursework and teaching experience from Basha High School. AP Calculus BC is the class Ethan is in now, so there is no AP score for it yet.</p>
+      </div>
+      <div class="cred-grid">
+        <article class="card cred">
+          <h3>AP Calculus BC</h3>
+          <p>Currently enrolled, 11th grade at Basha High School.</p>
+        </article>
+        <article class="card cred">
+          <h3>Honors Precalculus</h3>
+          <p>Listed with the advanced math coursework at Basha.</p>
+        </article>
+        <article class="card cred">
+          <h3>4.6 weighted GPA</h3>
+          <p>Basha High School · Class of 2028.</p>
+        </article>
+        <article class="card cred">
+          <h3>Mentorship</h3>
+          <p>Guides peers and younger students through hard ideas, with patience and clear explanations.</p>
+        </article>
+      </div>
+      <div class="subject-row" aria-label="Subjects">
+        <span class="subject">Algebra</span>
+        <span class="subject">Geometry</span>
+        <span class="subject">Precalculus</span>
+        <span class="subject">Calculus</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="book">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Schedule</span>
+        <h2>Reserve a 1-hour block</h2>
+        <p>Open times are shared with clarinet lessons, in Arizona time. Each one is an hour, with 30 minutes between lessons for travel. Reserving one holds it for math. One email address can hold two upcoming lessons.</p>
+      </div>
+      <div class="card">
+        <div class="week-bar">
+          <button type="button" class="btn btn-ghost small" id="prevWeek">Previous</button>
+          <h3 id="weekLabel">This week</h3>
+          <button type="button" class="btn btn-ghost small" id="nextWeek">Next</button>
+        </div>
+        <p class="legend">Each button is a 1-hour lesson. The space between them is Ethan’s travel time.</p>
+        <div class="cal-scroll" id="calendar"></div>
+        <p class="msg" id="status" role="status"></p>
+        <div class="reserve" id="reserve" hidden>
+          <h3 id="reserveTitle"></h3>
+          <form id="reserveForm">
+            <div class="form-grid">
+              <label>Student name
+                <input name="studentName" required maxlength="80" autocomplete="off">
+              </label>
+              <label>Email
+                <input name="email" type="email" required maxlength="120" autocomplete="email">
+              </label>
+              <label>Phone <span style="font-weight:500;color:var(--text-dim)">(optional)</span>
+                <input name="phone" type="tel" maxlength="30" autocomplete="tel">
+              </label>
+              <label class="wide">Topics you want help with <span style="font-weight:500;color:var(--text-dim)">(optional)</span>
+                <textarea name="topic" maxlength="300" placeholder="Algebra, precalculus, a homework set…"></textarea>
+              </label>
+            </div>
+            <div id="turnstile"></div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="reserveBtn">Reserve this hour</button>
+              <button type="button" class="btn btn-ghost" id="cancelPick">Not this hour</button>
+            </div>
+          </form>
+        </div>
+        <div class="reserve" id="confirmed" hidden>
+          <h3>You're booked</h3>
+          <p class="msg ok" id="confirmedText"></p>
+          <div class="form-actions">
+            <a class="btn btn-primary" id="icsLink" href="#" download="math-tutoring.ics">Add to calendar</a>
+          </div>
+        </div>
+        <noscript><p class="msg">Turn on JavaScript to see open hours, or email giri.ethan@gmail.com.</p></noscript>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <a href="index.html" class="brand">Ethan Giri<span style="color:var(--mint)">.</span></a>
+      <span>Ethan Giri &copy; <span id="year"></span> · <a href="admin.html">Edit availability</a></span>
+    </div>
+  </footer>
+
+  <script src="nav.js"></script>
+  <script src="booking.js"></script>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+    try { if (window.lucide) lucide.createIcons(); } catch (e) {}
+
+    window.Tutoring.mountPublicCalendar({
+      service: "math",
+      summary: "Math tutoring with Ethan Giri",
+    });
+  </script>
+</body>
+</html>

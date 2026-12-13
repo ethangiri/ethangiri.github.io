@@ -1,0 +1,29 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "ethangiri-tutoring",
+  "workers_dev": true,
+  "preview_urls": false,
+  "main": "worker/src/index.ts",
+  "compatibility_date": "2026-10-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  },
+  "vars": {
+    "TURNSTILE_SITEKEY": "0x4AAAAAAFYCEv_eLlH0BWxp",
+    "TURNSTILE_HOSTNAMES": "www.ethangiri.com,ethangiri.com,ethangiri.github.io"
+  },
+  "assets": {
+    "directory": ".",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tutoring",
+      "database_id": "16ea368a-1a2c-4b1c-881e-3fe5ad5e5dbf",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

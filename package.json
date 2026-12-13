@@ -1,0 +1,16 @@
+{
+  "name": "ethangiri-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "types": "wrangler types worker/src/env.d.ts",
+    "check": "wrangler types worker/src/env.d.ts && tsc --noEmit",
+    "test": "node --test worker/src/*.test.ts",
+    "db:migrate": "wrangler d1 migrations apply tutoring --local"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "wrangler": "^4.45.0"
+  }
+}
