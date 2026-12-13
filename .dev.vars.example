@@ -1,0 +1,5 @@
+ADMIN_PASSWORD=replace-with-a-long-password
+# Local values are Cloudflare's published test keys. Production needs a real widget.
+TURNSTILE_SITEKEY=1x00000000000000000000AA
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+TURNSTILE_HOSTNAMES=example.com
