@@ -268,7 +268,6 @@ function icsUrl(iso, summary) {
 
 function mountPublicCalendar(options) {
   const calendar = document.getElementById("calendar");
-  const weekLabel = document.getElementById("weekLabel");
   const status = document.getElementById("status");
   const reserve = document.getElementById("reserve");
   const reserveTitle = document.getElementById("reserveTitle");
@@ -276,7 +275,13 @@ function mountPublicCalendar(options) {
   const confirmed = document.getElementById("confirmed");
   const confirmedText = document.getElementById("confirmedText");
   const icsLink = document.getElementById("icsLink");
-  let monday = mondayOf(phoenixToday());
+  const OPEN_DAYS = 10;
+  const LOOKAHEAD_DAYS = 56;
+  const CHUNK_DAYS = 14;
+  let pageStarts = [phoenixToday()];
+  let pageIndex = 0;
+  let shown = [];
+  let more = false;
   let slots = [];
   let selected = null;
   let icsObjectUrl = "";
@@ -333,21 +338,45 @@ function mountPublicCalendar(options) {
     form.reset();
   }
 
+  function rangeLabel(days) {
+    if (!days.length) return "Open hours";
+    const fmt = new Intl.DateTimeFormat("en-US", { timeZone: PHOENIX, month: "short", day: "numeric" });
+    const first = fmt.format(new Date(phoenixMidnightUtc(days[0].date)));
+    const last = fmt.format(new Date(phoenixMidnightUtc(days[days.length - 1].date)));
+    return first === last ? first : `${first} – ${last}`;
+  }
+
+  function daysFromSlots(list) {
+    const days = [];
+    for (const slot of list) {
+      const date = dateKey(slot.startsAt);
+      const last = days[days.length - 1];
+      if (last && last.date === date) last.slots.push(slot);
+      else days.push({ date, slots: [slot] });
+    }
+    return days;
+  }
+
+  function showPager(button, on) {
+    button.classList.toggle("is-off", !on);
+    button.disabled = !on;
+    button.tabIndex = on ? 0 : -1;
+    button.setAttribute("aria-hidden", on ? "false" : "true");
+  }
+
   function render() {
-    weekLabel.textContent = formatWeek(monday);
-    document.getElementById("prevWeek").disabled = addDays(monday, -7) < mondayOf(phoenixToday());
-    document.getElementById("nextWeek").disabled = addDays(monday, 7) > addDays(phoenixToday(), 49);
+    document.getElementById("rangeLabel").textContent = rangeLabel(shown);
+    showPager(document.getElementById("earlierDays"), pageIndex > 0);
+    showPager(document.getElementById("laterDays"), more);
     const wrap = document.createElement("div");
     wrap.className = "day-list";
-    for (const date of weekDates(monday)) {
-      const daySlots = slots.filter((slot) => dateKey(slot.startsAt) === date);
-      if (!daySlots.length) continue;
+    for (const day of shown) {
       const section = document.createElement("section");
       const heading = document.createElement("h4");
-      heading.textContent = longDay(date);
+      heading.textContent = longDay(day.date);
       const chips = document.createElement("div");
       chips.className = "hour-chips";
-      for (const slot of daySlots) {
+      for (const slot of day.slots) {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "slot open" + (selected && selected.id === slot.id ? " selected" : "");
@@ -373,32 +402,66 @@ function mountPublicCalendar(options) {
     showCheck().catch(() => setStatus("The person check didn't load. Refresh the page and try again.", "error"));
   }
 
+  async function collect(start) {
+    const horizon = addDays(phoenixToday(), LOOKAHEAD_DAYS);
+    const found = [];
+    let cursor = start;
+    let extra = false;
+    while (cursor && horizon && cursor < horizon && !extra) {
+      let to = addDays(cursor, CHUNK_DAYS);
+      if (!to || to > horizon) to = horizon;
+      if (!(to > cursor)) break;
+      const data = await api(`/api/slots?from=${cursor}&to=${to}`);
+      for (const day of daysFromSlots(data.slots)) {
+        if (day.date < start) continue;
+        if (found.length === OPEN_DAYS) {
+          extra = true;
+          break;
+        }
+        found.push(day);
+      }
+      cursor = to;
+    }
+    return { found, extra };
+  }
+
   async function load() {
     if (confirmed.hidden) setStatus("Loading open hours…");
     try {
-      const data = await api(`/api/slots?from=${monday}&to=${addDays(monday, 7)}`);
-      slots = data.slots;
+      const result = await collect(pageStarts[pageIndex]);
+      shown = result.found;
+      more = result.extra;
+      slots = shown.flatMap((day) => day.slots);
       if (selected && !slots.some((slot) => slot.id === selected.id)) hideReserve();
-      if (confirmed.hidden) setStatus(data.slots.length ? "" : "No open hours this week. Try the next week.");
+      if (confirmed.hidden) {
+        if (!shown.length) setStatus(pageIndex === 0 ? "No open hours yet." : "Nothing else is open yet.");
+        else if (shown.length < OPEN_DAYS) setStatus("Nothing else is open yet.");
+        else setStatus("");
+      }
       render();
     } catch (error) {
       if (!confirmed.hidden) return;
+      shown = [];
+      more = false;
       slots = [];
       render();
       setStatus(error.message, "error");
     }
   }
 
-  document.getElementById("prevWeek").addEventListener("click", () => {
-    const prev = addDays(monday, -7);
-    if (prev < mondayOf(phoenixToday())) return;
-    monday = prev;
+  document.getElementById("earlierDays").addEventListener("click", () => {
+    if (pageIndex === 0) return;
+    pageIndex -= 1;
     hideReserve();
     load();
   });
-  document.getElementById("nextWeek").addEventListener("click", () => {
-    if (addDays(monday, 7) > addDays(phoenixToday(), 49)) return;
-    monday = addDays(monday, 7);
+  document.getElementById("laterDays").addEventListener("click", () => {
+    if (!more || !shown.length) return;
+    const next = addDays(shown[shown.length - 1].date, 1);
+    if (!next) return;
+    pageStarts = pageStarts.slice(0, pageIndex + 1);
+    pageStarts.push(next);
+    pageIndex += 1;
     hideReserve();
     load();
   });
