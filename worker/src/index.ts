@@ -8,8 +8,9 @@ import {
   BOOKING_LEAD_MS,
   LESSON_MS,
   TRAVEL_MS,
-} from "./time";
-import { turnstileAccepted, type TurnstileResult } from "./turnstile";
+} from "./time.ts";
+import { deliverHoldMail } from "./hold-mail.ts";
+import { turnstileAccepted, type TurnstileResult } from "./turnstile.ts";
 
 class HttpError extends Error {
   status: number;
@@ -417,7 +418,7 @@ async function upcomingForEmail(env: Env, email: string, nowIso: string): Promis
   return Number(row?.n ?? 0);
 }
 
-async function createBooking(request: Request, env: Env): Promise<Response> {
+async function createBooking(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const body = asRecord(await readJson(request));
   await verifyPerson(request, env, body["cf-turnstile-response"]);
   const slotId = requireUuid(requireText(body.slotId, "hour", 36));
@@ -496,7 +497,8 @@ async function createBooking(request: Request, env: Env): Promise<Response> {
     }
     throw new HttpError(409, "That hour was just taken. Pick another one.");
   }
-  if ((await upcomingForEmail(env, email, nowIso)) > MAX_UPCOMING_PER_EMAIL) {
+  const upcoming = await upcomingForEmail(env, email, nowIso);
+  if (upcoming > MAX_UPCOMING_PER_EMAIL) {
     await env.DB.batch([
       env.DB.prepare(`DELETE FROM bookings WHERE id = ?1`).bind(bookingId),
       env.DB.prepare(`UPDATE slots SET status = 'open', claim_token = NULL WHERE id = ?1 AND claim_token = ?2`).bind(
@@ -507,6 +509,20 @@ async function createBooking(request: Request, env: Env): Promise<Response> {
     throw new HttpError(409, EMAIL_LIMIT_MESSAGE);
   }
   console.log(JSON.stringify({ event: "booking_created", slotId, service }));
+  // One send after the row commits. A retry would look like a second lesson.
+  ctx.waitUntil(
+    deliverHoldMail(env, {
+      bookingId,
+      startsAt: row.starts_at,
+      service,
+      studentName,
+      email,
+      phone,
+      topic,
+      upcoming,
+      cap: MAX_UPCOMING_PER_EMAIL,
+    }),
+  );
   return json(
     request,
     { booking: { id: bookingId, startsAt: row.starts_at, studentName, service } },
@@ -529,14 +545,14 @@ async function cancelBooking(request: Request, env: Env, rawId: string): Promise
   return json(request, { ok: true });
 }
 
-async function route(request: Request, env: Env): Promise<Response> {
+async function route(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(request) });
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
 
   if (path === "/api/slots" && request.method === "GET") return listOpen(request, env, url);
   if (path === "/api/turnstile" && request.method === "GET") return json(request, { sitekey: env.TURNSTILE_SITEKEY ?? "" });
-  if (path === "/api/bookings" && request.method === "POST") return createBooking(request, env);
+  if (path === "/api/bookings" && request.method === "POST") return createBooking(request, env, ctx);
   if (path === "/api/admin/login" && request.method === "POST") return login(request, env);
   if (path === "/api/admin/slots" && request.method === "GET") return listAdmin(request, env, url);
   if (path === "/api/admin/windows" && request.method === "POST") return createWindow(request, env);
@@ -551,9 +567,9 @@ async function route(request: Request, env: Env): Promise<Response> {
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     try {
-      return await route(request, env);
+      return await route(request, env, ctx);
     } catch (err) {
       if (err instanceof HttpError) return json(request, { error: err.message }, err.status);
       const message = err instanceof Error ? err.message : "unknown";

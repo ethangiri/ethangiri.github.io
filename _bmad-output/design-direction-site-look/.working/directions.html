@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Three looks for Ethan Giri</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Avenir Next", "Segoe UI", sans-serif; background: #111; color: #f4f1ea; }
+    header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 16px; border-bottom: 1px solid #333; }
+    header p { margin: 0 12px 0 0; font-size: 0.95rem; }
+    button { font: 600 0.85rem/1 "Avenir Next", "Segoe UI", sans-serif; padding: 8px 12px; border-radius: 999px; border: 1px solid #555; background: transparent; color: inherit; cursor: pointer; }
+    button.on { background: #f4f1ea; color: #111; }
+    iframe { width: 100%; height: calc(100vh - 58px); border: 0; background: #e7e1d6; }
+  </style>
+</head>
+<body>
+  <header>
+    <p>Same screen, three looks.</p>
+    <button type="button" class="on" data-src="direction-recital.html">Recital</button>
+    <button type="button" data-src="direction-spotlight.html">Spotlight</button>
+    <button type="button" data-src="direction-practice.html">Practice room</button>
+  </header>
+  <iframe id="frame" title="Design direction" src="direction-recital.html"></iframe>
+  <script>
+    const frame = document.getElementById("frame");
+    document.querySelectorAll("button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        frame.src = btn.dataset.src;
+        document.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b === btn));
+      });
+    });
+  </script>
+</body>
+</html>

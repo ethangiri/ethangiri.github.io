@@ -46,7 +46,7 @@
     <div class="wrap">
       <div class="card" id="loginCard">
         <h2>Sign in</h2>
-        <form id="loginForm">
+        <form id="loginForm" method="post" action="" onsubmit="event.preventDefault()">
           <label>Password
             <input name="password" type="password" required autocomplete="current-password" maxlength="200">
           </label>
@@ -103,6 +103,9 @@
   <script src="booking.js"></script>
   <script>
     try { if (window.lucide) lucide.createIcons(); } catch (e) {}
+    if (new URLSearchParams(location.search).has("password")) {
+      history.replaceState(null, "", location.pathname + location.hash);
+    }
 
     const { api, mondayOf, addDays, phoenixToday, formatSlot, formatWeek, formatRange, formatSpan, dateKey, weekDates, longDay, serviceLabel } = window.Tutoring;
     const loginCard = document.getElementById("loginCard");

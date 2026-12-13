@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f3e7d6">
+<title>Booking email notice</title>
+<style>
+  :root {
+    --paper: #f3e7d6;
+    --paper-2: #f7f1e6;
+    --ink: #241910;
+    --wood: #6e3228;
+    --brass: #a9782a;
+    --muted: #6d5c4c;
+    --rule: #e0d2be;
+    --sans: "Avenir Next", "Segoe UI", sans-serif;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    --gutter: 1.25rem;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background: radial-gradient(ellipse at 50% -10%, #fbf4e8, var(--paper) 46%);
+    font-family: var(--serif);
+    font-size: 1.05rem;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+  p { margin: 0 0 0.75rem; }
+  h1, h2, h3 { font-weight: 500; letter-spacing: -0.03em; line-height: 1.05; }
+  .wrap { max-width: 44rem; margin: 0 auto; }
+  .lens {
+    font-family: var(--sans);
+    font-size: 0.74rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--wood);
+    margin: 0 0 0.45rem;
+  }
+  .deck {
+    font-style: italic;
+    color: var(--muted);
+    margin: 0 0 1.4rem;
+    max-width: 36rem;
+  }
+  section { padding: 4.2rem var(--gutter); }
+  ::selection { background: #efc56d; color: var(--ink); }
+
+  .open {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 12vh var(--gutter) 3.2rem;
+  }
+  .dateline {
+    font-family: var(--sans);
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--wood);
+    margin: 0 0 0.8rem;
+  }
+  h1 {
+    font-size: clamp(2.7rem, 8vw, 4.8rem);
+    margin: 0 0 1rem;
+  }
+  .goal {
+    font-size: clamp(1.15rem, 2.5vw, 1.45rem);
+    line-height: 1.4;
+    max-width: 36rem;
+    margin: 0;
+  }
+  .envelope {
+    width: 148px;
+    height: 100px;
+    margin: 2.2rem 0 0;
+    position: relative;
+    background: #f8f2e6;
+    border: 1px solid #cbb892;
+    box-shadow: 0 12px 28px rgba(60, 36, 16, 0.1);
+  }
+  .envelope .flap {
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 58%;
+    background: #efe2cc;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+  .envelope .seal {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    left: 50%;
+    top: 46%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle at 35% 35%, #a84840, #6e3228 60%);
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18);
+  }
+  .seal-note {
+    margin: 0.7rem 0 0;
+    font-family: var(--sans);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .paper h2 { font-size: clamp(1.9rem, 4vw, 2.6rem); margin: 0 0 0.45rem; }
+
+  .news { background: #f6efe3; }
+  .mast { text-align: center; border-bottom: 3px double var(--ink); padding-bottom: 0.9rem; margin-bottom: 1.3rem; }
+  .mast h2 { font-size: clamp(2rem, 5vw, 3rem); }
+  .mast .deck { margin-left: auto; margin-right: auto; }
+  .classifieds { margin: 0; padding: 0; }
+  .classifieds article {
+    break-inside: avoid;
+    padding: 0 0 0.85rem;
+    margin: 0 0 0.85rem;
+    border-bottom: 1px solid #d9cbb3;
+  }
+  .classifieds p { margin: 0; }
+  .classifieds strong {
+    font-family: var(--sans);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--wood);
+  }
+  @media (min-width: 740px) {
+    .news .wrap { max-width: 52rem; }
+    .classifieds { columns: 2 280px; column-gap: 2.2rem; column-rule: 1px solid #e3d5c2; }
+  }
+
+  .route .stamp {
+    display: grid;
+    grid-template-columns: 5.4rem 1fr;
+    gap: 0.75rem;
+    align-items: center;
+    background: var(--paper-2);
+    padding: 0.75rem 0.9rem;
+    margin: 0 0 0.7rem;
+    border: 1px dashed #b7a488;
+    box-shadow: inset 0 0 0 4px var(--paper-2), inset 0 0 0 5px #d9cbb3;
+  }
+  .route .stamp.plain { grid-template-columns: 1fr; }
+  .mark { text-align: center; color: var(--wood); }
+  .mark b { display: block; font-size: 1.8rem; font-weight: 500; line-height: 1; }
+  .mark small {
+    display: block;
+    margin-top: 0.28rem;
+    font-family: var(--sans);
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1.15;
+  }
+  .stamp p { margin: 0; }
+  .passes {
+    font-family: var(--sans);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 1.1rem 0 0.7rem;
+  }
+
+  .worst {
+    background:
+      linear-gradient(#241910, #241910) center / calc(100% - 22px) 100% no-repeat,
+      repeating-linear-gradient(-45deg, #241910 0 10px, #e2b43a 10px 18px);
+    color: #f6edd9;
+  }
+  .worst .lens { color: #e2b43a; }
+  .worst .deck { color: #d9c7a4; }
+  .worst h2 { color: #f6edd9; font-size: clamp(1.9rem, 4vw, 2.6rem); margin: 0 0 0.45rem; }
+  .badpair {
+    display: grid;
+    gap: 0.35rem;
+    padding: 0.95rem 0;
+    border-bottom: 1px solid rgba(226, 180, 58, 0.28);
+  }
+  .badpair p { margin: 0; }
+  .badpair b {
+    font-family: var(--sans);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .badpair .worst-line b { color: #e2b43a; }
+  .badpair .flip b { color: #f3e6c4; }
+  @media (min-width: 840px) {
+    .badpair { grid-template-columns: 1fr 1fr; column-gap: 1.6rem; align-items: start; }
+    .badpair .flip { border-left: 1px solid rgba(226, 180, 58, 0.4); padding-left: 1.6rem; }
+  }
+
+  .worksheet { background: #f7f4ea; }
+  .worksheet .wrap { border-left: 2px solid #e7b4b4; padding-left: 1rem; }
+  .quiz { list-style: none; margin: 0; padding: 0; counter-reset: q; }
+  .quiz li {
+    counter-increment: q;
+    display: grid;
+    grid-template-columns: 1.5rem 1fr;
+    gap: 0.45rem;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid #c5d4ea;
+  }
+  .quiz li::before {
+    content: counter(q);
+    font-family: var(--sans);
+    color: #a33b34;
+    padding-top: 0.15rem;
+  }
+  .quiz p { margin: 0; }
+  .worksheet em {
+    font-style: normal;
+    background: rgba(196, 70, 58, 0.14);
+    box-shadow: inset 0 -2px 0 #a33b34;
+    padding: 0 0.12em;
+  }
+
+  .ship { background: #f6efe4; }
+  .period {
+    width: 148px;
+    height: 148px;
+    border-radius: 50%;
+    margin: 0.4rem 0 0.8rem;
+    background: conic-gradient(#6e3228 0deg, #6e3228 308deg, #e4d2bc 308deg 360deg);
+    display: grid;
+    place-items: center;
+  }
+  .period span {
+    width: 108px;
+    height: 108px;
+    border-radius: 50%;
+    background: #f6efe4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    line-height: 0.85;
+  }
+  .period small {
+    font-family: var(--sans);
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin-top: 0.2rem;
+  }
+  .manifest { list-style: none; margin: 0; padding: 0; }
+  .manifest li {
+    padding: 0.7rem 0 0.7rem 0.15rem;
+    border-bottom: 1px dashed #ddcbb4;
+  }
+  .manifest li.cut { box-shadow: inset 3px 0 0 var(--wood); padding-left: 0.7rem; }
+  @media (min-width: 840px) {
+    .shipgrid { display: grid; grid-template-columns: 190px 1fr; gap: 2rem; align-items: start; max-width: 52rem; }
+  }
+
+  .genie {
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(228, 197, 122, 0.16), transparent 42%),
+      #140e0a;
+    color: #f0e2c4;
+  }
+  .genie .lens { color: #e4c57a; }
+  .genie .deck { color: #cbb892; }
+  .genie h2 { color: #f6e7c2; font-style: italic; font-size: clamp(2rem, 4.5vw, 2.8rem); margin: 0 0 0.4rem; }
+  .lamp { width: 90px; height: 118px; margin: 0 auto 1.4rem; position: relative; }
+  .lamp .smoke {
+    position: absolute; left: 8px; top: 0; width: 74px; height: 48px;
+    background: radial-gradient(ellipse at 50% 70%, rgba(228, 197, 122, 0.45), transparent 68%);
+    border-radius: 50%;
+    filter: blur(1px);
+  }
+  .lamp .cap {
+    position: absolute; top: 42px; left: 16px; width: 58px; height: 28px;
+    background: linear-gradient(#f0d48a, #a9782a);
+    border-radius: 40px 40px 8px 8px;
+  }
+  .lamp .neck { position: absolute; top: 68px; left: 40px; width: 10px; height: 22px; background: #c4a15a; }
+  .lamp .foot {
+    position: absolute; top: 88px; left: 20px; width: 50px; height: 12px;
+    background: linear-gradient(#e6c56a, #8a6420);
+    border-radius: 4px;
+  }
+  .wish { display: grid; gap: 0.55rem; margin: 0 0 1.15rem; }
+  .curse { margin: 0; color: #f0d48a; }
+  .patch {
+    margin: 0;
+    background: #f3e6c8;
+    color: var(--ink);
+    padding: 0.7rem 0.8rem;
+    box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.18);
+  }
+  .patch span {
+    display: block;
+    font-family: var(--sans);
+    font-size: 0.66rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--wood);
+    margin-bottom: 0.2rem;
+  }
+  @media (min-width: 740px) {
+    .wish { grid-template-columns: 1.35fr 0.8fr; align-items: stretch; }
+    .patch { transform: rotate(0.4deg); }
+  }
+
+  .alien { background: #eef3e8; }
+  .alien .lens { color: #1e4636; }
+  .field { list-style: none; margin: 0; padding: 0 0 0 0.2rem; border-left: 2px dashed #8eae96; }
+  .field li { padding: 0.75rem 0 0.75rem 0.9rem; }
+  .field .no {
+    display: block;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    color: #1e4636;
+    margin-bottom: 0.15rem;
+  }
+  .field p { margin: 0; }
+  .samebeep { margin: 0.45rem 0 0; }
+  .samebeep i {
+    font-style: normal;
+    border: 1px solid #1e4636;
+    border-radius: 99px;
+    padding: 0.08em 0.5em 0.08em 0.4em;
+    margin: 0 0.35rem 0.3rem 0;
+    display: inline-block;
+    font-size: 0.92rem;
+  }
+  .samebeep i::before {
+    content: "";
+    display: inline-block;
+    width: 6px; height: 6px;
+    background: #1e4636;
+    border-radius: 50%;
+    margin-right: 0.35rem;
+    vertical-align: middle;
+  }
+
+  .split-screen { padding: 0; }
+  .split-intro { padding: 4.2rem var(--gutter) 1.4rem; max-width: 46rem; margin: 0 auto; }
+  .split-intro h2 { font-size: clamp(1.9rem, 4vw, 2.7rem); margin: 0 0 0.4rem; }
+  .cols { display: grid; }
+  .sky, .storm { padding: 1.6rem var(--gutter) 2rem; }
+  .sky { background: linear-gradient(180deg, #f6d98a, #f4e4c4); }
+  .storm { background: linear-gradient(180deg, #1a2330, #121820); color: #e4e0d8; }
+  .sky h3, .storm h3 {
+    font-family: var(--sans);
+    font-size: 0.78rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin: 0 0 1rem;
+  }
+  .storm h3 { color: #e7c56a; }
+  .sky h3 { color: var(--wood); }
+  .sky p, .storm p, .folder { max-width: 36rem; }
+  .reply {
+    background: #141820;
+    color: #f4f0e8;
+    border-radius: 18px;
+    padding: 14px 14px 12px;
+    max-width: 280px;
+    margin: 0 0 1.1rem;
+    box-shadow: 0 12px 26px rgba(50, 30, 10, 0.15);
+  }
+  .reply span, .reply b { display: block; }
+  .reply span {
+    font-family: var(--sans);
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.65;
+    margin-bottom: 0.35rem;
+  }
+  .reply b { font-weight: 600; margin-bottom: 0.45rem; }
+  .reply i {
+    font-style: normal;
+    display: inline-block;
+    margin-top: 0.15rem;
+    background: #243044;
+    border-radius: 12px;
+    padding: 0.35rem 0.6rem;
+  }
+  .folder {
+    border: 1px solid #3a4658;
+    padding: 0.75rem 0.85rem 0.9rem;
+    margin: 0 0 1rem;
+    background: rgba(0, 0, 0, 0.18);
+  }
+  .folder span {
+    display: inline-block;
+    background: #3a4658;
+    color: #f3ecdf;
+    font-family: var(--sans);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 0.18rem 0.45rem;
+    margin-bottom: 0.45rem;
+  }
+  .hinge {
+    background: var(--paper-2);
+    padding: 1.6rem var(--gutter) 2rem;
+    border-top: 4px solid #c4a15a;
+  }
+  .hinge .wrap { display: grid; gap: 1rem; }
+  @media (min-width: 860px) {
+    .cols { grid-template-columns: 1fr 1fr; }
+    .sky, .storm { padding: 2rem 1.6rem 2.4rem; min-height: 100%; }
+    .hinge .wrap { grid-template-columns: 1fr 1fr; gap: 1.5rem; max-width: 56rem; }
+  }
+
+  .crown-sec { background: #f8f1e4; }
+  .crown { width: 196px; margin: 0 0 1.2rem; }
+  .points { display: flex; align-items: flex-end; justify-content: center; height: 78px; }
+  .points i {
+    display: block;
+    width: 40px;
+    height: 50px;
+    margin: 0 -6px;
+    background: linear-gradient(#f0d78a, #a9782a);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+  .points i:nth-child(odd) { height: 68px; }
+  .band {
+    height: 14px;
+    width: 168px;
+    margin: -2px auto 0;
+    background: linear-gradient(#f0d78a, #8a6424);
+    border-radius: 2px;
+  }
+  .loose { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
+  .loose b {
+    width: 13px; height: 13px; border-radius: 50%; display: block;
+    background: radial-gradient(circle at 35% 35%, #fff, #c0392b 42%, #6d1a16);
+  }
+  .loose b:nth-child(2) { background: radial-gradient(circle at 35% 35%, #fff, #3d6b9a 42%, #1a3348); }
+  .cuts { list-style: none; margin: 0; padding: 0; }
+  .cuts li {
+    display: grid;
+    grid-template-columns: 16px 1fr;
+    gap: 0.7rem;
+    align-items: start;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #eadfce;
+  }
+  .jewel {
+    width: 12px; height: 12px; border-radius: 50%; margin-top: 0.35rem;
+    background: radial-gradient(circle at 35% 35%, #fff1c4, #d4a017 46%, #7a5a12);
+  }
+  .cuts p { margin: 0; }
+
+  .notes-sec { background: #efe4d2; }
+  .notes { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; padding: 0.85rem 0.15rem 0.2rem; }
+  .note {
+    flex: 1 1 100%;
+    position: relative;
+    background-color: #fff9ee;
+    background-image: repeating-linear-gradient(transparent, transparent 1.55rem, #f0e0c4 1.58rem);
+    background-position: 0 2.15rem;
+    padding: 1rem 1rem 1.15rem;
+    box-shadow: 2px 3px 0 rgba(60, 40, 20, 0.06), 0 10px 22px rgba(60, 40, 20, 0.06);
+  }
+  .note::before {
+    content: "";
+    position: absolute;
+    top: 0; right: 0;
+    border-width: 0 16px 16px 0;
+    border-style: solid;
+    border-color: #efe4d2 #efe4d2 #e4d3b0 #e4d3b0;
+  }
+  .note::after {
+    content: "";
+    position: absolute;
+    top: -7px; left: 22px;
+    width: 52px; height: 14px;
+    background: rgba(210, 176, 96, 0.45);
+  }
+  .note p { margin: 0; }
+  @media (min-width: 720px) {
+    .note { flex: 1 1 260px; max-width: 340px; }
+    .note:nth-child(3n+1) { transform: rotate(-1.1deg); }
+    .note:nth-child(3n+2) { transform: rotate(0.8deg); margin-top: 0.8rem; }
+    .note:nth-child(3n) { transform: rotate(-0.3deg); }
+  }
+
+  .board-wrap { background: #6b4a32; padding: 4.2rem 0; }
+  .board-wrap .frame { padding: 0 var(--gutter); }
+  .board {
+    max-width: 46rem;
+    margin: 0 auto;
+    background-color: #24382f;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.045) 0.6px, transparent 0.7px);
+    background-size: 4px 4px;
+    color: #f4efe4;
+    padding: 1.6rem 1.2rem 1.8rem;
+    box-shadow: inset 0 0 0 8px #6b4a32;
+  }
+  .board .lens { color: #e7c56a; }
+  .board h2 { font-size: clamp(1.9rem, 4vw, 2.6rem); margin: 0 0 0.35rem; }
+  .board .deck { color: #d5d0c4; }
+  .hows { list-style: none; margin: 0; padding: 0; }
+  .hows li {
+    padding: 0.72rem 0;
+    border-bottom: 1px dashed rgba(244, 239, 228, 0.28);
+  }
+
+  .amp {
+    background-color: #2a241e;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.05) 0.7px, transparent 0.8px);
+    background-size: 3px 3px;
+    color: #f3eadc;
+  }
+  .amp .lens { color: #e7c56a; }
+  .amp .deck { color: #cbb892; }
+  .amp h2 { font-size: clamp(1.9rem, 4vw, 2.6rem); margin: 0 0 0.4rem; }
+  .led {
+    display: inline-block;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #e15a4a;
+    box-shadow: 0 0 8px #e15a4a;
+    margin-right: 0.45rem;
+    vertical-align: middle;
+  }
+  .dial {
+    display: grid;
+    grid-template-columns: 86px 1fr;
+    gap: 0.85rem;
+    align-items: center;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .dial p { margin: 0; }
+  .bezel { position: relative; width: 86px; height: 96px; }
+  .zero, .eleven {
+    position: absolute;
+    font-family: var(--sans);
+    font-size: 0.68rem;
+    font-weight: 700;
+  }
+  .zero { left: 2px; bottom: 8px; color: #b7aa9a; }
+  .eleven { right: 0; top: 0; color: #e15a4a; }
+  .knob {
+    width: 68px; height: 68px; border-radius: 50%;
+    margin: 18px auto 0;
+    background: radial-gradient(circle at 40% 35%, #e6c98a, #8a6a32 55%, #5a4520);
+    box-shadow: 0 0 0 4px #1a1612, 0 5px 0 #100e0c;
+    position: relative;
+    transform: rotate(var(--a));
+  }
+  .knob i {
+    position: absolute;
+    width: 3px; height: 16px;
+    background: #f7f3ea;
+    left: 50%; top: 8px;
+    margin-left: -1.5px;
+    border-radius: 2px;
+  }
+  .preview {
+    margin: 0.5rem 0 0;
+    font-family: var(--mono);
+    font-size: 0.84rem;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 0.45rem 0.6rem;
+    border-radius: 8px;
+  }
+  .preview b { font-weight: 600; }
+  .voice { font-style: italic; }
+
+  .arrival {
+    background: linear-gradient(180deg, #f3e7d6 0%, #e7d3b4 22%, #f3e6d0 100%);
+  }
+  .arrival h2 { font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 1.2rem; }
+  .coda { list-style: none; margin: 0; padding: 0; counter-reset: c; max-width: 40rem; }
+  .coda li {
+    counter-increment: c;
+    display: grid;
+    grid-template-columns: 2.2rem 1fr;
+    gap: 0.65rem;
+    margin: 0 0 1.15rem;
+  }
+  .coda li::before {
+    content: counter(c, decimal-leading-zero);
+    font-family: var(--sans);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: var(--wood);
+    padding-top: 0.35rem;
+  }
+  .coda p { margin: 0; }
+  .finale {
+    max-width: 56rem;
+    margin: 2.2rem auto 0;
+    padding-top: 1.6rem;
+    border-top: 1px solid #d9c4a4;
+  }
+  .finale h3 {
+    font-size: clamp(2rem, 5vw, 3.1rem);
+    margin: 0 0 0.9rem;
+  }
+  .direction {
+    max-width: 40rem;
+    font-size: clamp(1.18rem, 2.3vw, 1.42rem);
+    line-height: 1.4;
+  }
+  .direction .lead { display: block; margin-bottom: 0.45rem; }
+  .stage {
+    display: grid;
+    gap: 1.4rem;
+    margin-top: 1.8rem;
+    align-items: center;
+  }
+  figure { margin: 0; }
+  figcaption {
+    font-family: var(--sans);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 0.45rem;
+  }
+  .phone {
+    width: min(100%, 280px);
+    background: #141820;
+    color: #f4f0e8;
+    border-radius: 32px;
+    padding: 16px 14px 18px;
+    box-shadow: 0 0 0 2px #2a303a, 0 22px 46px rgba(30, 20, 10, 0.25);
+  }
+  .slit {
+    width: 54px; height: 5px; border-radius: 99px;
+    background: #2c3340; margin: 0 auto 18px;
+  }
+  .bubble {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 12px;
+  }
+  .bubble em {
+    font-style: normal;
+    font-family: var(--sans);
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.65;
+  }
+  .bubble strong { display: block; font-size: 1.05rem; font-weight: 600; margin: 0.3rem 0 0.2rem; letter-spacing: -0.02em; }
+  .bubble span { display: block; font-size: 0.85rem; opacity: 0.75; }
+  .homebar {
+    width: 96px; height: 4px; border-radius: 99px;
+    background: rgba(255, 255, 255, 0.35);
+    margin: 18px auto 0;
+  }
+  .letterwrap { position: relative; padding-bottom: 26px; max-width: 34rem; }
+  .mail {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    background: #fffdf8;
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 0.92rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    padding: 1.05rem 1.1rem 3.1rem;
+    overflow-wrap: anywhere;
+    box-shadow: 0 14px 34px rgba(50, 30, 10, 0.12);
+  }
+  .pocket {
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    bottom: 0;
+    height: 48px;
+    z-index: 2;
+    background: linear-gradient(#eadcc4, #d9c4a4);
+    clip-path: polygon(0 0, 100% 0, 94% 100%, 6% 100%);
+  }
+  @media (min-width: 860px) {
+    .stage { grid-template-columns: 280px 1fr; gap: 2rem; }
+  }
+
+  footer {
+    padding: 0 var(--gutter) 2.5rem;
+    background: #f3e6d0;
+  }
+  footer p {
+    max-width: 56rem;
+    margin: 0 auto;
+    font-family: var(--sans);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .note { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="open">
+  <p class="dateline">13 December 2026</p>
+  <h1>Booking email notice</h1>
+  <p class="goal">When someone holds a tutoring slot, Ethan gets an email at giri.ethan@gmail.com with the details, so a hold is not only a database row and a log line.</p>
+  <div class="envelope" aria-hidden="true">
+    <div class="flap"></div>
+    <div class="seal"></div>
+  </div>
+  <p class="seal-note">One mailbox. Still sealed.</p>
+</header>
+
+<main>
+
+<section class="paper news" id="hired">
+  <div class="wrap">
+    <div class="mast">
+      <p class="lens">01 · Job to Be Done</p>
+      <h2>Help wanted</h2>
+      <p class="deck">The email is hired. These are the jobs.</p>
+    </div>
+    <div class="classifieds">
+      <article><p><strong>Hired</strong> to get Ethan to answer the family, not to archive a form submission.</p></article>
+      <article><p><strong>Hired</strong> to say which prep he owes, clarinet or math, before he opens the admin page.</p></article>
+      <article><p><strong>Hired</strong> as a leave-the-house nudge, and it should admit the form never collected an address.</p></article>
+      <article><p><strong>Hired</strong> to warn that this parent email is now at the two-upcoming-lesson cap.</p></article>
+      <article><p><strong>Hired</strong> to flag a possible second household using a different address, which the cap cannot see.</p></article>
+      <article><p><strong>Hired</strong> so a later cancel does not leave him preparing a lesson the database already released.</p></article>
+      <article><p><strong>Hired</strong> to be readable on a phone lock screen between classes.</p></article>
+      <article><p><strong>Hired</strong> to carry the follow-up the confirmation line no longer promises. The page now only says he sees the hold.</p></article>
+      <article><p><strong>Hired</strong> to look different when the parent address is his own test booking.</p></article>
+      <article><p><strong>Hired</strong> to shout when the lesson is inside a few hours, and stay quiet when it is next week.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="paper" id="scamper">
+  <div class="wrap">
+    <p class="lens">02 · SCAMPER Method</p>
+    <h2>The same notice, restamped</h2>
+    <p class="deck">Seven letters, then three more passes.</p>
+    <div class="route">
+      <div class="stamp"><div class="mark"><b>S</b><small>Substitute</small></div><p>Substitute a text of the same facts, and keep the email as the copy he can forward later.</p></div>
+      <div class="stamp"><div class="mark"><b>C</b><small>Combine</small></div><p>Combine service and topic in the subject when a topic was typed: Clarinet Thu 4:00pm, then the topic.</p></div>
+      <div class="stamp"><div class="mark"><b>A</b><small>Adapt</small></div><p>Adapt a calendar invite so the 60-minute lesson and the 30-minute travel gap land on his calendar.</p></div>
+      <div class="stamp"><div class="mark"><b>M</b><small>Modify</small></div><p>The booking_created log keeps the student name out on purpose. The mail is the one channel allowed to carry that withheld detail, to this mailbox only.</p></div>
+      <div class="stamp"><div class="mark"><b>P</b><small>Put</small></div><p>Put the same notice to a second use: a Sunday list of holds he has not answered yet.</p></div>
+      <div class="stamp"><div class="mark"><b>E</b><small>Eliminate</small></div><p>Eliminate the body and let the subject plus Reply-To carry the whole message.</p></div>
+      <div class="stamp"><div class="mark"><b>R</b><small>Reverse</small></div><p>Reverse the addressee. The parent is To and Ethan is the only Cc, so the thread starts in the family’s inbox.</p></div>
+      <p class="passes">Three more passes</p>
+      <div class="stamp plain"><p>Add a one-tap seen link that marks the booking acknowledged on the admin list.</p></div>
+      <div class="stamp plain"><p>Prefix clarinet and math so the inbox sorts the two jobs before he reads the body.</p></div>
+      <div class="stamp plain"><p>Send again 24 hours before the lesson, because the booking mail will sit under school mail.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="worst" id="worst">
+  <div class="wrap">
+    <p class="lens">03 · Worst Possible Idea</p>
+    <h2>Name it, then flip it</h2>
+    <p class="deck">Every worst idea already contains the repair.</p>
+    <div class="badpair"><p class="worst-line"><b>Worst</b> is mailing the booking to a public address.</p><p class="flip"><b>Flip</b> One private recipient, giri.ethan@gmail.com, kept out of the git repo.</p></div>
+    <div class="badpair"><p class="worst-line"><b>Worst</b> is sending before the database commit.</p><p class="flip"><b>Flip</b> Send only after the hold has returned 201.</p></div>
+    <div class="badpair"><p class="worst-line"><b>Worst</b> is a blank subject and a JSON dump of the row.</p><p class="flip"><b>Flip</b> One human sentence, and then labeled lines.</p></div>
+    <div class="badpair"><p class="worst-line"><b>Worst</b> is twelve copies from a retry loop.</p><p class="flip"><b>Flip</b> One mail per booking id.</p></div>
+    <div class="badpair"><p class="worst-line"><b>Worst</b> is putting the claim token or the admin password in the mail.</p><p class="flip"><b>Flip</b> A link to the availability page, and login stays login.</p></div>
+    <div class="badpair"><p class="worst-line"><b>Worst</b> is mailing every open slot each morning.</p><p class="flip"><b>Flip</b> Mail only the change from open to booked.</p></div>
+    <div class="badpair"><p class="worst-line"><b>Worst</b> is inventing the student’s age or school.</p><p class="flip"><b>Flip</b> Only fields the family typed, and topic shown as not given when empty.</p></div>
+    <div class="badpair"><p class="worst-line"><b>Worst</b> is a From address on a random workers.dev host that lands in spam.</p><p class="flip"><b>Flip</b> A stable From name on a domain he controls.</p></div>
+    <div class="badpair"><p class="worst-line"><b>Worst</b> is the mail telling Ethan that Ethan will follow up.</p><p class="flip"><b>Flip</b> One line that names his next action.</p></div>
+    <div class="badpair"><p class="worst-line"><b>Worst</b> is an image-heavy newsletter.</p><p class="flip"><b>Flip</b> Plain text a phone can read in two seconds.</p></div>
+  </div>
+</section>
+
+<section class="worksheet" id="one">
+  <div class="wrap">
+    <p class="lens">04 · One Feature Only</p>
+    <h2>Circle one answer</h2>
+    <p class="deck">If the mail can keep one thing, the red line is the thing.</p>
+    <ol class="quiz">
+      <li><p>If the mail can keep one fact, keep <em>the start time formatted in America/Phoenix</em>, because the row is stored in UTC.</p></li>
+      <li><p>If the mail can keep one behavior, <em>set Reply-To to the parent</em>, because details he cannot answer are a diary.</p></li>
+      <li><p>If the mail can keep one name, keep <em>the student name spelled exactly as typed</em>.</p></li>
+      <li><p>If the mail can keep one distinction, keep <em>math versus clarinet</em>, because the prep is a different job.</p></li>
+      <li><p>If the mail can keep one safety, keep <em>a failure notice</em> for the case where the hold saved and the mail never left.</p></li>
+      <li><p>If the mail can keep one line, the lock screen is <em>Thu 4:00pm clarinet and the student name</em>.</p></li>
+      <li><p>If the mail can keep one contact method, keep <em>the phone number</em>, because some families will not read mail.</p></li>
+      <li><p>If the mail can keep one warning, keep <em>this is upcoming hold 2 of 2 for this email</em>.</p></li>
+      <li><p>If the mail can keep one sentence about the lesson, keep <em>the topic they typed</em>.</p></li>
+      <li><p>If the mail can keep one handle for later, keep <em>the booking id</em> so a cancel on the admin page can be matched to this mail.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="ship" id="ship">
+  <div class="wrap shipgrid">
+    <div>
+      <p class="lens">05 · Ship in 60 Minutes</p>
+      <h2>Before the period ends</h2>
+      <div class="period" aria-hidden="true"><span>60<small>min</small></span></div>
+      <p class="deck">What still fits in the hour, and what is cut from the box.</p>
+    </div>
+    <ol class="manifest">
+      <li>Ship with whatever send path Cloudflare already allows: one plain-text body, no template product.</li>
+      <li>Five labeled lines and nothing else is a finished mail.</li>
+      <li>Reuse the Phoenix formatter already in the Worker so the mail does not invent a second clock.</li>
+      <li class="cut">Cut the family’s copy. The request is one inbox, giri.ethan@gmail.com.</li>
+      <li class="cut">Cut cancel mail, reminder mail, and the weekly digest. Ship the created-hold mail only.</li>
+      <li>If no mailer is connected yet, say so. A richer log line is not the email.</li>
+      <li>Hard-code the one recipient in a Worker secret, not in the page and not in git.</li>
+      <li>Return the family’s 201 before the mailer answers. If the send throws, log email_failed with the booking id.</li>
+      <li>Use the booking id as the idempotency key so a double tap cannot look like two lessons.</li>
+      <li>Prove it by holding one clarinet hour and one math hour and reading both on a phone.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="genie" id="genie">
+  <div class="wrap">
+    <div class="lamp" aria-hidden="true">
+      <div class="smoke"></div>
+      <div class="cap"></div>
+      <div class="neck"></div>
+      <div class="foot"></div>
+    </div>
+    <p class="lens">06 · Cursed Genie</p>
+    <h2>Granted, badly</h2>
+    <p class="deck">The wish, the way it comes true, and the patch.</p>
+    <div class="wish"><p class="curse">The wish “email me the details” is granted by mailing every past family too.</p><p class="patch"><span>Patch</span>One To and no Cc.</p></div>
+    <div class="wish"><p class="curse">The genie includes other students from neighboring slots.</p><p class="patch"><span>Patch</span>Only the row that just committed.</p></div>
+    <div class="wish"><p class="curse">The genie sends the claim token and the raw SQL.</p><p class="patch"><span>Patch</span>A fixed allow-list of fields.</p></div>
+    <div class="wish"><p class="curse">The genie waits until he next opens a laptop, and the hour has passed.</p><p class="patch"><span>Patch</span>Send at commit, and the subject says how soon.</p></div>
+    <div class="wish"><p class="curse">The genie deletes the database row and leaves the mail as the only record.</p><p class="patch"><span>Patch</span>The database stays canonical.</p></div>
+    <div class="wish"><p class="curse">The genie prints the timestamp in UTC, so a 4pm Phoenix lesson looks like late evening.</p><p class="patch"><span>Patch</span>America/Phoenix written in the body.</p></div>
+    <div class="wish"><p class="curse">The genie sends four mails because the phone retried the form.</p><p class="patch"><span>Patch</span>One send keyed by booking id.</p></div>
+    <div class="wish"><p class="curse">The genie forwards a topic that accidentally contained a password into a marketing tool.</p><p class="patch"><span>Patch</span>Show the topic once, and subscribe it nowhere.</p></div>
+    <div class="wish"><p class="curse">The genie sends the words “a booking happened” and calls that the details.</p><p class="patch"><span>Patch</span>When, who, service, parent email, phone, and topic or none.</p></div>
+    <div class="wish"><p class="curse">The genie stores Ethan’s Gmail password on the Worker to send as him.</p><p class="patch"><span>Patch</span>A send API and a secret, never the mailbox password.</p></div>
+  </div>
+</section>
+
+<section class="alien" id="alien">
+  <div class="wrap">
+    <p class="lens">07 · Alien Anthropologist</p>
+    <h2>Field notes</h2>
+    <p class="deck">What a stranger would write down about this ritual.</p>
+    <ol class="field">
+      <li><span class="no">No. 01</span><p>The human who must travel is notified by a system that never asked where anyone lives.</p></li>
+      <li><span class="no">No. 02</span><p>The page tells the family he sees the hold, while the screen he would see it on may be closed.</p></li>
+      <li>
+        <span class="no">No. 03</span>
+        <p>Clarinet and math become the same beep even though the work waiting for him is not the same work.</p>
+        <p class="samebeep"><i>clarinet</i><i>math</i></p>
+      </li>
+      <li><span class="no">No. 04</span><p>He can cancel in the browser and the family is never told, so a talkative booking mail makes the silence of cancel louder.</p></li>
+      <li><span class="no">No. 05</span><p>The signal lands in the same inbox as school newsletters, so the first real message has to be watched for spam.</p></li>
+      <li><span class="no">No. 06</span><p>The topic is collected, dropped from the log, and would exist for a human only if this mail carries it.</p></li>
+      <li><span class="no">No. 07</span><p>A sibling under the same parent email can fill the cap of two, and nothing would tell him the next attempt will be refused.</p></li>
+      <li><span class="no">No. 08</span><p>One Gmail address is the teacher, the site owner, and the person who has to reply.</p></li>
+      <li><span class="no">No. 09</span><p>Details to the family means did you get it, and details to him means what do I teach.</p></li>
+      <li><span class="no">No. 10</span><p>A hold is allowed two hours from now, which is a short fuse for a channel people check between classes.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="split-screen" id="split">
+  <div class="split-intro">
+    <p class="lens">08 · Utopia vs Dystopia Split-Screen</p>
+    <h2>The same hour, two futures</h2>
+    <p class="deck">One afternoon that works. One that misses him.</p>
+  </div>
+  <div class="cols">
+    <div class="sky">
+      <h3>Utopia</h3>
+      <div class="reply">
+        <span>Lock screen</span>
+        <b>the subject is the lesson</b>
+        <i>see you Thursday</i>
+      </div>
+      <p>Utopia is one buzz, the subject is the lesson, he replies see you Thursday from the lock screen, and the parent receives that reply.</p>
+      <p>Utopia is a failed send shown as a mark on the availability page, so silence is not treated as success.</p>
+      <p>Utopia is the message landing in a Tutoring label rather than Promotions.</p>
+      <p>Utopia six months later is the same labeled lines still scanning, because the mail never turned into a paragraph.</p>
+    </div>
+    <div class="storm">
+      <h3>Dystopia</h3>
+      <div class="folder">
+        <span>Spam</span>
+        <p>The dystopia to design against is missing the hour because the notice sat in spam.</p>
+      </div>
+      <p>Dystopia is a parent typing a private note into topic and that note living in Gmail forever, so the body is not piped into another tool.</p>
+      <p>Dystopia is archiving the mail, cancelling the hold, and the mail still reading as if the hour is his.</p>
+      <p>Dystopia is publishing giri.ethan@gmail.com in the repository and collecting junk. Keep the address in a secret.</p>
+    </div>
+  </div>
+  <div class="hinge">
+    <div class="wrap">
+      <p>The line that serves both futures is Held, not yet accepted by you, so a hold is not mistaken for a promise he already made.</p>
+      <p>The move that wins in both futures is send the mail, and keep the admin list as the place he checks when he does not trust the inbox.</p>
+    </div>
+  </div>
+</section>
+
+<section class="crown-sec" id="crown">
+  <div class="wrap">
+    <p class="lens">09 · Kill the Crown Jewel</p>
+    <h2>Take the details apart</h2>
+    <div class="crown" aria-hidden="true">
+      <div class="points"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="band"></div>
+      <div class="loose"><b></b><b></b><b></b></div>
+    </div>
+    <p class="deck">Cut the jewel. See what is still sacred, and what the cut breaks.</p>
+    <ol class="cuts">
+      <li><i class="jewel" aria-hidden="true"></i><p>Delete the details and the mail only says a hold landed, with a link to the availability page. That still beats a console.log.</p></li>
+      <li><i class="jewel" aria-hidden="true"></i><p>Delete the details and the subject is 1 new hold, so a child’s name never reaches a lock screen in a classroom.</p></li>
+      <li><i class="jewel" aria-hidden="true"></i><p>Delete the instant details and replace them with a fixed-hour daily count. That redesign loses the moment the person books.</p></li>
+      <li><i class="jewel" aria-hidden="true"></i><p>Reply-To without a name forces him to ask the parent who this is, which shows the student name cannot actually be cut.</p></li>
+      <li><i class="jewel" aria-hidden="true"></i><p>The privacy version that survives the cut is a boring subject, with the details only after the phone is unlocked.</p></li>
+      <li><i class="jewel" aria-hidden="true"></i><p>After the details are cut, the phone number is the field he misses first when he needs to call.</p></li>
+      <li><i class="jewel" aria-hidden="true"></i><p>A deep link to that exact booking is useless on a phone where he is not logged in.</p></li>
+      <li><i class="jewel" aria-hidden="true"></i><p>Instant mail with details is the product that matches when a person books. A digest is a different product.</p></li>
+      <li><i class="jewel" aria-hidden="true"></i><p>With the details gone, what stays sacred is that it happened, when it is, and a way to answer the human.</p></li>
+      <li><i class="jewel" aria-hidden="true"></i><p>Topic stays out of the subject because topics run long and get personal. It belongs under the lock screen.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="notes-sec" id="wishes">
+  <div class="wrap">
+    <p class="lens">10 · Secret Wish Confession</p>
+    <h2>Notes passed across the desk</h2>
+    <p class="deck">What he wants, said plainly.</p>
+    <div class="notes">
+      <div class="note"><p>He wants the family to feel answered at once even when he is inside a lesson and cannot write.</p></div>
+      <div class="note"><p>He wants a one-word reply of yes to become the message the parent actually receives.</p></div>
+      <div class="note"><p>He wants silence when he books a test with his own address, and a loud mail when the address is someone else’s.</p></div>
+      <div class="note"><p>He wants the 30-minute travel gap mentioned so the drive is not a surprise in the driveway.</p></div>
+      <div class="note"><p>He wants the second-of-two warning so he is not the person who surprises a parent with the cap.</p></div>
+      <div class="note"><p>He wants the child’s name left exactly as the parent typed it, not cleaned up by a formatter.</p></div>
+      <div class="note"><p>He wants a late-night hold to still send, with the subject prefixed so it does not demand a midnight reply.</p></div>
+      <div class="note"><p>He wants to forward the mail weeks later and have it still make sense with no other context.</p></div>
+      <div class="note"><p>He wants one extra word of tone, clarinet or math, and no brand system around it.</p></div>
+      <div class="note"><p>He wants the inbox to remember the lesson if the admin page is the thing that breaks.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="board-wrap" id="how">
+  <div class="frame">
+    <div class="board">
+      <p class="lens">11 · How Might We</p>
+      <h2>On the board</h2>
+      <p class="deck">The practical how, left up in chalk.</p>
+      <ol class="hows">
+        <li>Make the locked phone enough: subject is service, weekday, date, and Phoenix time, without the child’s name.</li>
+        <li>Make reply the default: From a no-reply address, Reply-To the parent, last line says reply goes to the family.</li>
+        <li>Tell him the cap in the body: how many upcoming holds this email has after this one, out of 2.</li>
+        <li>Let the family’s confirmation return even if the mailer is down, and show on the admin list that this hold was not mailed.</li>
+        <li>Put the student name on the first body line, not in the subject, when the phone may be face-up in a classroom.</li>
+        <li>If the parent email is giri.ethan@gmail.com, start the subject with TEST.</li>
+        <li>Attach a calendar part of 60 minutes and let the preceding block remember the 30-minute travel gap.</li>
+        <li>When topic is empty, print Topic: not given, rather than omitting the line and looking broken.</li>
+        <li>A cancel mail in the same thread is a real second product. Name it and leave it out of this cut.</li>
+        <li>Put the booking id in the first real mail and a line that the notice path works, so the test proves itself.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="amp" id="dial">
+  <div class="wrap">
+    <p class="lens"><i class="led" aria-hidden="true"></i>12 · Crank the Dial to 11</p>
+    <h2>Until it breaks, then set it</h2>
+    <p class="deck">Each knob is turned as far as the idea survived.</p>
+    <div class="dial">
+      <div class="bezel" style="--a: 140deg"><span class="zero">0</span><span class="eleven">11</span><div class="knob" aria-hidden="true"><i></i></div></div>
+      <p>Dial speed to the extreme: subject plus four lines, sent from the same Worker request, no template engine.</p>
+    </div>
+    <div class="dial">
+      <div class="bezel" style="--a: 100deg"><span class="zero">0</span><span class="eleven">11</span><div class="knob" aria-hidden="true"><i></i></div></div>
+      <p>The speed dial breaks if the mail leaves before Turnstile and before the commit. It stays after both.</p>
+    </div>
+    <div class="dial">
+      <div class="bezel" style="--a: -120deg"><span class="zero">0</span><span class="eleven">11</span><div class="knob" aria-hidden="true"><i></i></div></div>
+      <p>Dial size down: when, student, service, and the reply address. Phone and topic are the next two lines if anything else fits.</p>
+    </div>
+    <div class="dial">
+      <div class="bezel" style="--a: 80deg"><span class="zero">0</span><span class="eleven">11</span><div class="knob" aria-hidden="true"><i></i></div></div>
+      <div>
+        <p>Dial the inbox preview: the topic shows in the list, so fractions is visible before the message is opened.</p>
+        <p class="preview"><b>Clarinet Thu 4:00pm</b> fractions</p>
+      </div>
+    </div>
+    <div class="dial">
+      <div class="bezel" style="--a: 40deg"><span class="zero">0</span><span class="eleven">11</span><div class="knob" aria-hidden="true"><i></i></div></div>
+      <p>Dial the dossier up, pasting every prior booking for that email, then stop. Show the count only.</p>
+    </div>
+    <div class="dial">
+      <div class="bezel" style="--a: -140deg"><span class="zero">0</span><span class="eleven">11</span><div class="knob" aria-hidden="true"><i></i></div></div>
+      <p>Dial cost to the floor: one verified recipient and the platform’s own send, no marketing account.</p>
+    </div>
+    <div class="dial">
+      <div class="bezel" style="--a: 120deg"><span class="zero">0</span><span class="eleven">11</span><div class="knob" aria-hidden="true"><i></i></div></div>
+      <p>Dial consistency up: the body repeats the sentence the admin page uses for that hold, so the two screens cannot drift.</p>
+    </div>
+    <div class="dial">
+      <div class="bezel" style="--a: -40deg"><span class="zero">0</span><span class="eleven">11</span><div class="knob" aria-hidden="true"><i></i></div></div>
+      <p>Dial delay up until he has ignored the admin page for 15 minutes. That hides the happy path. Send at once instead.</p>
+    </div>
+    <div class="dial">
+      <div class="bezel" style="--a: 90deg"><span class="zero">0</span><span class="eleven">11</span><div class="knob" aria-hidden="true"><i></i></div></div>
+      <p>Dial voice to the most human line that is still true: <span class="voice">the parent’s child held clarinet at 4:00pm Phoenix.</span></p>
+    </div>
+    <div class="dial">
+      <div class="bezel" style="--a: -110deg"><span class="zero">0</span><span class="eleven">11</span><div class="knob" aria-hidden="true"><i></i></div></div>
+      <p>Dial reliability to a double send and it breaks trust. One booking id, one mail.</p>
+    </div>
+  </div>
+</section>
+
+<section class="arrival" id="remained">
+  <div class="wrap">
+    <p class="lens">Synthesis</p>
+    <h2>What remained</h2>
+    <ol class="coda">
+      <li><p>The job is not an archive of the form. It is a lock-screen fact, service plus Phoenix time, and a way to reply to the parent without opening the admin page.</p></li>
+      <li><p>Reply-To the parent is the same idea in three hats: the job to be done, the one feature worth keeping, and the utopian lock-screen reply. Without it the mail is a diary.</p></li>
+      <li><p>Reliability is one rule: send only after the hold returns 201, never let the mail be the only record, and do not make the family wait on the mailer. A failed send is logged against the booking id and ought to show on the admin list.</p></li>
+      <li><p>The subject and body split is the privacy answer. Service and America/Phoenix time sit on the lock screen. The student name, spelled as typed, and the topic sit under the unlock. Topic stays out of the subject because it runs long and gets personal.</p></li>
+      <li><p>The minimum body that survived every cut: Phoenix time, student name, math or clarinet, parent email as Reply-To, phone, topic or not given, upcoming count out of 2, and the booking id.</p></li>
+      <li><p>One recipient, giri.ethan@gmail.com, stored as a Worker secret and not in git. One mail per booking id. Plain text. A stable From on a domain he controls. Never his Gmail password on the Worker.</p></li>
+      <li><p>The clock in the mail is America/Phoenix, the same clock the Worker already uses. UTC in the body is how he shows up at the wrong hour.</p></li>
+      <li><p>The admin list stays the source of truth when the inbox and the database disagree. Cancel mail, a 24-hour reminder, a Sunday digest, and a one-word yes that replies for him are real products, and they are a later cut.</p></li>
+    </ol>
+  </div>
+  <div class="finale">
+    <p class="lens">Chosen direction</p>
+    <h3>The mail, after the row commits</h3>
+    <p class="direction"><span class="lead">After the booking row commits, send one plain-text mail to giri.ethan@gmail.com.</span> Subject is service plus Phoenix date and time, with no child name. First body line is Held, not yet accepted by you. Then the minimum fields. Reply-To is the parent. The family’s 201 does not wait on the mailer. If send fails, log email_failed with the booking id. If the parent address is his own, prefix the subject with TEST. Prove it with one clarinet hold and one math hold, read on a phone.</p>
+    <div class="stage">
+      <figure>
+        <figcaption>On the lock screen</figcaption>
+        <div class="phone">
+          <div class="slit" aria-hidden="true"></div>
+          <div class="bubble">
+            <em>Between classes</em>
+            <strong>Clarinet Thu 4:00pm</strong>
+            <span>America/Phoenix</span>
+          </div>
+          <div class="homebar" aria-hidden="true"></div>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Under the unlock</figcaption>
+        <div class="letterwrap">
+          <pre class="mail">From: a stable name on a domain he controls
+To: giri.ethan@gmail.com
+Reply-To: the parent
+Subject: Clarinet Thu 4:00pm
+
+Held, not yet accepted by you.
+Phoenix time
+Student name, spelled as typed
+Clarinet
+Parent email
+Phone
+Topic: not given
+Upcoming count out of 2
+Booking id</pre>
+          <div class="pocket" aria-hidden="true"></div>
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>Complete · 13 December 2026 · autonomous</p>
+</footer>
+
+</body>
+</html>

@@ -42,6 +42,26 @@ export function phoenixParts(date: Date): PhoenixParts {
   };
 }
 
+/** Weekday, date, and clock time in Arizona. The stored instant is UTC. */
+export function formatPhoenixWhen(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const fmt = new Intl.DateTimeFormat("en-US", {
+    timeZone: PHOENIX,
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+  const part: Record<string, string> = {};
+  for (const piece of fmt.formatToParts(date)) {
+    if (piece.type !== "literal") part[piece.type] = piece.value;
+  }
+  const clock = `${part.hour}:${part.minute}${part.dayPeriod ? ` ${part.dayPeriod}` : ""}`;
+  return `${part.weekday}, ${part.month} ${part.day}, ${clock}`;
+}
+
 function pad(value: number): string {
   return String(value).padStart(2, "0");
 }
