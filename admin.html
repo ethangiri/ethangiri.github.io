@@ -152,16 +152,29 @@
       weekLabel.textContent = formatWeek(monday);
       document.getElementById("prevWeek").disabled = addDays(monday, -7) < addDays(mondayOf(phoenixToday()), -7);
       document.getElementById("nextWeek").disabled = addDays(monday, 7) > addDays(phoenixToday(), 49);
+      const today = phoenixToday();
+      const upcoming = weekDates(monday).filter((date) => date >= today);
       const dateSelect = document.getElementById("windowDate");
       const previousDate = dateSelect.value;
+      const addButton = document.querySelector("#windowForm button[type=submit]");
       dateSelect.replaceChildren();
-      for (const date of weekDates(monday)) {
+      for (const date of upcoming) {
         const option = document.createElement("option");
         option.value = date;
         option.textContent = longDay(date);
         dateSelect.append(option);
       }
-      if ([...dateSelect.options].some((option) => option.value === previousDate)) dateSelect.value = previousDate;
+      if (!upcoming.length) {
+        const option = document.createElement("option");
+        option.textContent = "No upcoming days this week";
+        dateSelect.append(option);
+      } else if (upcoming.includes(previousDate)) {
+        dateSelect.value = previousDate;
+      }
+      dateSelect.disabled = !upcoming.length;
+      document.getElementById("windowStart").disabled = !upcoming.length;
+      document.getElementById("windowEnd").disabled = !upcoming.length;
+      addButton.disabled = !upcoming.length;
 
       const wrap = document.createElement("div");
       wrap.className = "day-list";
@@ -297,6 +310,10 @@
     document.getElementById("windowForm").addEventListener("submit", (event) => {
       event.preventDefault();
       const date = document.getElementById("windowDate").value;
+      if (!date || date < phoenixToday()) {
+        setStatus("Choose today or a later day.", "error");
+        return;
+      }
       const startMinutes = Number(document.getElementById("windowStart").value);
       const endMinutes = Number(document.getElementById("windowEnd").value);
       mutate("POST", "/api/admin/windows", { date, startMinutes, endMinutes });
