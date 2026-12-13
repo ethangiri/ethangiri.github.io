@@ -59,11 +59,6 @@
 
       <div id="editor" hidden>
         <div class="card">
-          <div class="week-bar">
-            <button type="button" class="btn btn-ghost small" id="prevWeek">Previous</button>
-            <h3 id="weekLabel">This week</h3>
-            <button type="button" class="btn btn-ghost small" id="nextWeek">Next</button>
-          </div>
           <form id="windowForm" class="add-stretch">
             <label>Day
               <select id="windowDate" required></select>
@@ -78,6 +73,7 @@
           </form>
           <p class="msg" id="status" role="status"></p>
           <p class="legend">A stretch from 3:15–5:45 PM becomes 3:15–4:15 and 4:45–5:45. An outline is open. A filled hour is reserved.</p>
+          <h3 class="day-range">Next 10 days</h3>
           <div id="calendar"></div>
           <div class="reserve detail" id="detail" hidden>
             <h3 id="detailTitle"></h3>
@@ -107,14 +103,13 @@
       history.replaceState(null, "", location.pathname + location.hash);
     }
 
-    const { api, mondayOf, addDays, phoenixToday, formatSlot, formatWeek, formatRange, formatSpan, dateKey, weekDates, longDay, serviceLabel } = window.Tutoring;
+    const { api, addDays, phoenixToday, formatSlot, formatRange, formatSpan, dateKey, longDay, serviceLabel } = window.Tutoring;
+    const DAY_COUNT = 10;
     const loginCard = document.getElementById("loginCard");
     const editor = document.getElementById("editor");
     const calendar = document.getElementById("calendar");
-    const weekLabel = document.getElementById("weekLabel");
     const status = document.getElementById("status");
     const detail = document.getElementById("detail");
-    let monday = mondayOf(phoenixToday());
     let slots = [];
     let windows = [];
     let active = null;
@@ -153,6 +148,17 @@
       if (date > today) return true;
       const next = nextOpenMinute();
       return next >= 8 * 60 && next + 60 <= 21 * 60;
+    }
+
+    function upcomingDays() {
+      const today = phoenixToday();
+      const start = dayIsOpenable(today) ? today : addDays(today, 1);
+      const days = [];
+      for (let index = 0; index < DAY_COUNT; index += 1) {
+        const date = addDays(start, index);
+        if (date && dayIsOpenable(date)) days.push(date);
+      }
+      return days;
     }
 
     function alignTimes(date) {
@@ -195,10 +201,7 @@
     }
 
     function render() {
-      weekLabel.textContent = formatWeek(monday);
-      document.getElementById("prevWeek").disabled = addDays(monday, -7) < addDays(mondayOf(phoenixToday()), -7);
-      document.getElementById("nextWeek").disabled = addDays(monday, 7) > addDays(phoenixToday(), 49);
-      const upcoming = weekDates(monday).filter(dayIsOpenable);
+      const upcoming = upcomingDays();
       const dateSelect = document.getElementById("windowDate");
       const previousDate = dateSelect.value;
       const addButton = document.querySelector("#windowForm button[type=submit]");
@@ -212,7 +215,7 @@
       if (!upcoming.length) {
         const option = document.createElement("option");
         option.value = "";
-        option.textContent = "No upcoming days this week";
+        option.textContent = "No days to open";
         dateSelect.append(option);
       } else if (upcoming.includes(previousDate)) {
         dateSelect.value = previousDate;
@@ -225,13 +228,20 @@
 
       const wrap = document.createElement("div");
       wrap.className = "day-list";
-      for (const date of weekDates(monday)) {
+      for (const date of upcoming) {
         const dayWindows = windows.filter((item) => dateKey(item.startsAt) === date);
-        if (!dayWindows.length) continue;
         const section = document.createElement("section");
         const heading = document.createElement("h4");
         heading.textContent = longDay(date);
         section.append(heading);
+        if (!dayWindows.length) {
+          const empty = document.createElement("p");
+          empty.className = "legend";
+          empty.textContent = "No free time yet.";
+          section.append(empty);
+          wrap.append(section);
+          continue;
+        }
         for (const item of dayWindows) {
           const box = document.createElement("div");
           box.className = "stretch";
@@ -296,12 +306,24 @@
     async function load() {
       setStatus("Loading your hours…");
       try {
-        const data = await api(`/api/admin/slots?from=${monday}&to=${addDays(monday, 7)}`, { auth: true });
+        const days = upcomingDays();
+        if (!days.length) {
+          slots = [];
+          windows = [];
+          setStatus("No days to open.", "error");
+          render();
+          loginCard.hidden = true;
+          editor.hidden = false;
+          return;
+        }
+        const from = days[0];
+        const to = addDays(from, days.length);
+        const data = await api(`/api/admin/slots?from=${from}&to=${to}`, { auth: true });
         slots = data.slots;
         windows = data.windows;
         const open = data.slots.filter((slot) => slot.status === "open").length;
         const booked = data.slots.filter((slot) => slot.status === "booked").length;
-        setStatus(`${open} open, ${booked} reserved this week.`);
+        setStatus(`${open} open, ${booked} reserved in the next 10 days.`);
         render();
         loginCard.hidden = true;
         editor.hidden = false;
@@ -376,19 +398,6 @@
         return;
       }
       mutate("POST", "/api/admin/windows", { date, startMinutes, endMinutes });
-    });
-    document.getElementById("prevWeek").addEventListener("click", () => {
-      const prev = addDays(monday, -7);
-      if (prev < addDays(mondayOf(phoenixToday()), -7)) return;
-      monday = prev;
-      detail.hidden = true;
-      load();
-    });
-    document.getElementById("nextWeek").addEventListener("click", () => {
-      if (addDays(monday, 7) > addDays(phoenixToday(), 49)) return;
-      monday = addDays(monday, 7);
-      detail.hidden = true;
-      load();
     });
     document.getElementById("closeDetail").addEventListener("click", () => { detail.hidden = true; });
     document.getElementById("cancelBooking").addEventListener("click", () => {
