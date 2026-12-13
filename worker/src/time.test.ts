@@ -5,6 +5,7 @@ import {
   isBookableInstant,
   isReservableInstant,
   lessonStarts,
+  formatPhoenixWhen,
   phoenixDateTimeUtc,
   phoenixMidnightUtc,
   phoenixSlotUtc,
@@ -14,6 +15,10 @@ import {
 
 test("4:00 PM Arizona is 23:00 UTC", () => {
   assert.equal(phoenixSlotUtc("2026-10-15", 16), "2026-10-15T23:00:00.000Z");
+});
+
+test("a lesson instant is written in Phoenix time, not UTC", () => {
+  assert.equal(formatPhoenixWhen("2026-10-15T23:00:00.000Z"), "Thu, Oct 15, 4:00 PM");
 });
 
 test("8:00 PM Arizona is 03:00 UTC the next day", () => {

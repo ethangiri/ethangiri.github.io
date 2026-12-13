@@ -3,3 +3,7 @@ ADMIN_PASSWORD=replace-with-a-long-password
 TURNSTILE_SITEKEY=1x00000000000000000000AA
 TURNSTILE_SECRET=1x0000000000000000000000000000000AA
 TURNSTILE_HOSTNAMES=example.com
+# Recipient of a new hold. Not the From address, and not committed with a real mailbox.
+BOOKING_NOTIFY_EMAIL=you@example.com
+# Address on a domain onboarded for Cloudflare Email Sending.
+BOOKING_FROM_EMAIL=holds@yourdomain.com
