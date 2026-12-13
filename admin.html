@@ -76,9 +76,9 @@
             </label>
             <button type="submit" class="btn btn-primary">Add free time</button>
           </form>
+          <p class="msg" id="status" role="status"></p>
           <p class="legend">A stretch from 3:15–5:45 PM becomes 3:15–4:15 and 4:45–5:45. An outline is open. A filled hour is reserved.</p>
           <div id="calendar"></div>
-          <p class="msg" id="status" role="status"></p>
           <div class="reserve detail" id="detail" hidden>
             <h3 id="detailTitle"></h3>
             <p id="detailService" class="eyebrow"></p>
@@ -128,6 +128,49 @@
       return `${clock}:${minute} ${suffix}`;
     }
 
+    function phoenixClockMinutes() {
+      const fmt = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Phoenix",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
+      });
+      const out = {};
+      for (const part of fmt.formatToParts(new Date())) {
+        if (part.type !== "literal") out[part.type] = part.value;
+      }
+      if (out.hour === "24") out.hour = "00";
+      return Number(out.hour) * 60 + Number(out.minute);
+    }
+
+    function nextOpenMinute() {
+      return Math.ceil((phoenixClockMinutes() + 1) / 15) * 15;
+    }
+
+    function dayIsOpenable(date) {
+      const today = phoenixToday();
+      if (!date || date < today) return false;
+      if (date > today) return true;
+      const next = nextOpenMinute();
+      return next >= 8 * 60 && next + 60 <= 21 * 60;
+    }
+
+    function alignTimes(date) {
+      const start = document.getElementById("windowStart");
+      const end = document.getElementById("windowEnd");
+      let startMinutes = Number(start.value);
+      if (date === phoenixToday()) {
+        const next = nextOpenMinute();
+        if (next >= 8 * 60 && startMinutes < next) {
+          start.value = String(next);
+          startMinutes = Number(start.value);
+        }
+      }
+      if (Number(end.value) < startMinutes + 60) {
+        end.value = String(Math.min(21 * 60, startMinutes + 60));
+      }
+    }
+
     function fillTimes(select, selected) {
       select.replaceChildren();
       for (let minutes = 8 * 60; minutes <= 21 * 60; minutes += 15) {
@@ -155,16 +198,30 @@
       weekLabel.textContent = formatWeek(monday);
       document.getElementById("prevWeek").disabled = addDays(monday, -7) < addDays(mondayOf(phoenixToday()), -7);
       document.getElementById("nextWeek").disabled = addDays(monday, 7) > addDays(phoenixToday(), 49);
+      const upcoming = weekDates(monday).filter(dayIsOpenable);
       const dateSelect = document.getElementById("windowDate");
       const previousDate = dateSelect.value;
+      const addButton = document.querySelector("#windowForm button[type=submit]");
       dateSelect.replaceChildren();
-      for (const date of weekDates(monday)) {
+      for (const date of upcoming) {
         const option = document.createElement("option");
         option.value = date;
         option.textContent = longDay(date);
         dateSelect.append(option);
       }
-      if ([...dateSelect.options].some((option) => option.value === previousDate)) dateSelect.value = previousDate;
+      if (!upcoming.length) {
+        const option = document.createElement("option");
+        option.value = "";
+        option.textContent = "No upcoming days this week";
+        dateSelect.append(option);
+      } else if (upcoming.includes(previousDate)) {
+        dateSelect.value = previousDate;
+      }
+      dateSelect.disabled = !upcoming.length;
+      document.getElementById("windowStart").disabled = !upcoming.length;
+      document.getElementById("windowEnd").disabled = !upcoming.length;
+      addButton.disabled = !upcoming.length;
+      if (upcoming.length) alignTimes(dateSelect.value);
 
       const wrap = document.createElement("div");
       wrap.className = "day-list";
@@ -271,8 +328,9 @@
           sessionStorage.removeItem("tutoringAdmin");
           showLogin(error.message);
         } else {
-          setStatus(error.message, "error");
+          const message = error.message;
           await load();
+          if (!editor.hidden) setStatus(message, "error");
         }
       } finally {
         busy = false;
@@ -297,11 +355,26 @@
 
     fillTimes(document.getElementById("windowStart"), 15 * 60);
     fillTimes(document.getElementById("windowEnd"), 18 * 60);
+    document.getElementById("windowDate").addEventListener("change", () => {
+      alignTimes(document.getElementById("windowDate").value);
+    });
     document.getElementById("windowForm").addEventListener("submit", (event) => {
       event.preventDefault();
       const date = document.getElementById("windowDate").value;
       const startMinutes = Number(document.getElementById("windowStart").value);
       const endMinutes = Number(document.getElementById("windowEnd").value);
+      if (!date || !dayIsOpenable(date)) {
+        setStatus("Choose today or a later day.", "error");
+        return;
+      }
+      if (date === phoenixToday() && startMinutes <= phoenixClockMinutes()) {
+        setStatus("Open free time only for the upcoming weeks, and only for times that have not passed.", "error");
+        return;
+      }
+      if (endMinutes < startMinutes + 60) {
+        setStatus("Leave at least one hour in that stretch.", "error");
+        return;
+      }
       mutate("POST", "/api/admin/windows", { date, startMinutes, endMinutes });
     });
     document.getElementById("prevWeek").addEventListener("click", () => {
