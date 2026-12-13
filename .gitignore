@@ -2,3 +2,6 @@ node_modules/
 .wrangler/
 .dev.vars
 worker/src/env.d.ts
+.agents/
+_bmad/
+skills-lock.json

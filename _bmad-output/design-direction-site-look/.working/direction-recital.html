@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recital — Ethan Giri</title>
+  <style>
+    :root {
+      --surface: #f3eee4;
+      --ink: #1c1915;
+      --muted: #5c564c;
+      --primary: #6e431c;
+      --accent: #8a5a2a;
+      --border: #d9d0c2;
+      --paper: #f7f3eb;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #e7e1d6; color: #2a261f; font-family: Palatino, "Palatino Linotype", "Iowan Old Style", Georgia, serif; }
+    .studio { max-width: 1200px; margin: 0 auto; padding: 16px; }
+    .studio-bar { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .rationale { margin: 0; max-width: 46rem; font-family: "Avenir Next", "Segoe UI", sans-serif; font-size: 0.92rem; line-height: 1.4; }
+    .controls { display: flex; flex-wrap: wrap; gap: 6px; }
+    .controls button { font: 600 0.78rem/1 "Avenir Next", "Segoe UI", sans-serif; padding: 7px 10px; border-radius: 999px; border: 1px solid #c9c0b2; background: transparent; cursor: pointer; }
+    .controls button.on { background: #1c1915; color: #f3eee4; border-color: #1c1915; }
+    .stage { display: flex; justify-content: center; }
+    .device { width: min(1120px, 100%); background: var(--surface); color: var(--ink); overflow: hidden; container-type: inline-size; }
+    .stage[data-view="phone"] .device { width: 390px; min-height: 780px; border-radius: 28px; box-shadow: 0 16px 40px rgba(40, 30, 16, 0.18); }
+    .nav { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 22px 28px 0; }
+    .brand { font-weight: 600; letter-spacing: 0.04em; text-decoration: none; color: inherit; }
+    .nav-links { display: flex; gap: 18px; align-items: baseline; font-family: "Avenir Next", "Segoe UI", sans-serif; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; }
+    .nav-links a { color: var(--muted); text-decoration: none; }
+    .nav-links a.book { color: var(--primary); border-bottom: 1px solid var(--accent); letter-spacing: 0.14em; }
+    .hero { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 36px; padding: 28px 28px 36px; align-items: end; }
+    .kicker { font-family: "Avenir Next", "Segoe UI", sans-serif; font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); margin: 0 0 18px; }
+    h1 { font-weight: 500; font-size: clamp(3.2rem, 7vw, 5.4rem); line-height: 0.9; letter-spacing: -0.03em; margin: 0; }
+    h1 em { font-style: italic; font-weight: 500; }
+    .role { font-size: 1.25rem; margin: 18px 0 0; }
+    .lead { color: var(--muted); font-size: 1.05rem; line-height: 1.45; max-width: 36rem; margin: 14px 0 0; }
+    .rule { display: flex; gap: 18px; margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--border); font-family: "Avenir Next", "Segoe UI", sans-serif; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .plate { margin: 0; }
+    .plate img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; filter: saturate(0.85); }
+    .plate figcaption { display: flex; justify-content: space-between; margin-top: 8px; font-family: "Avenir Next", "Segoe UI", sans-serif; font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+    .pane-book, .pane-held { margin-top: 22px; }
+    .choice { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--ink); }
+    .choice a { display: block; padding: 16px 0; text-decoration: none; color: inherit; border-bottom: 1px solid var(--border); }
+    .choice a + a { padding-left: 18px; border-left: 1px solid var(--border); }
+    .choice strong { display: block; font-size: 1.35rem; font-weight: 500; }
+    .choice span { font-family: "Avenir Next", "Segoe UI", sans-serif; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .held { border-left: 3px solid var(--accent); padding: 8px 0 8px 16px; }
+    .held p { margin: 6px 0 0; color: var(--muted); }
+    .device[data-state="story"] .pane-book,
+    .device[data-state="story"] .pane-held,
+    .device[data-state="book"] .pane-story-actions,
+    .device[data-state="book"] .pane-held,
+    .device[data-state="held"] .pane-story-actions,
+    .device[data-state="held"] .pane-book { display: none; }
+    @container (max-width: 720px) {
+      .nav { flex-direction: column; gap: 10px; padding: 18px 18px 0; }
+      .nav-links { flex-wrap: wrap; gap: 10px 14px; }
+      .hero { grid-template-columns: 1fr; padding: 18px; }
+      .plate img { aspect-ratio: 5 / 4; }
+      .choice { grid-template-columns: 1fr; }
+      .choice a + a { padding-left: 0; border-left: 0; }
+      h1 { font-size: 3.4rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="studio">
+    <div class="studio-bar">
+      <p class="rationale">Recital. A printed concert program: warm paper, a serif name, brass instead of mint, and the photograph treated like a plate in a booklet.</p>
+      <div class="controls">
+        <button type="button" data-set="view" data-val="desk" class="on">Desktop</button>
+        <button type="button" data-set="view" data-val="phone">Phone</button>
+        <button type="button" data-set="state" data-val="story" class="on">Story</button>
+        <button type="button" data-set="state" data-val="book">Book</button>
+        <button type="button" data-set="state" data-val="held">Held</button>
+      </div>
+    </div>
+    <div class="stage" data-view="desk">
+      <article class="device" data-state="story">
+        <nav class="nav">
+          <a class="brand" href="#home">Ethan Giri</a>
+          <div class="nav-links">
+            <a href="#music">Music</a>
+            <a href="#about">About</a>
+            <a href="#clarinet">Clarinet</a>
+            <a href="#math">Math</a>
+            <a class="book" href="#book">Book</a>
+          </div>
+        </nav>
+        <div class="hero">
+          <div>
+            <p class="kicker">Basha High School · Class of 2028</p>
+            <h1>Ethan <em>Giri</em></h1>
+            <p class="role">Musician, student leader, and academic.</p>
+            <p class="lead">A high school multi-instrumentalist and student leader, from the Carnegie Hall stage to the front of the band council.</p>
+            <div class="pane-story-actions rule">
+              <span>Carnegie Hall</span>
+              <span>4.6 GPA</span>
+              <span>Band Council</span>
+            </div>
+            <div class="pane-book">
+              <div class="choice">
+                <a href="#clarinet"><strong>Clarinet lessons</strong><span>$30 an hour</span></a>
+                <a href="#math"><strong>Math tutoring</strong><span>Algebra through calculus</span></a>
+              </div>
+            </div>
+            <div class="pane-held held">
+              <strong>Thursday 4:00 is held.</strong>
+              <p>Clarinet lesson. Add it to your calendar, or pick another hour.</p>
+            </div>
+          </div>
+          <figure class="plate">
+            <img src="../../../images/clarinet.jpg" alt="Close-up of a black and silver clarinet">
+            <figcaption><span>Clarinet</span><span>01</span></figcaption>
+          </figure>
+        </div>
+      </article>
+    </div>
+  </div>
+  <script>
+    document.querySelectorAll("[data-set]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.set;
+        const val = btn.dataset.val;
+        document.querySelector(".stage").dataset[key] = val;
+        document.querySelector(".device").dataset[key] = val;
+        document.querySelectorAll(`[data-set="${key}"]`).forEach((b) => b.classList.toggle("on", b === btn));
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+---
+topic: Booking email notice
+goal: When someone holds a tutoring slot, Ethan gets an email at giri.ethan@gmail.com with the details, so a hold is not only a database row and a log line.
+mode: autonomous
+created: 2026-12-13T13:30
+status: complete
+---
+
+- (technique) started Job to Be Done
+- (idea by coach) The email is hired to get Ethan to answer the family, not to archive a form submission.
+- (idea by coach) The email is hired to say which prep he owes, clarinet or math, before he opens the admin page.
+- (idea by coach) The email is hired as a leave-the-house nudge, and it should admit the form never collected an address.
+- (idea by coach) The email is hired to warn that this parent email is now at the two-upcoming-lesson cap.
+- (idea by coach) The email is hired to flag a possible second household using a different address, which the cap cannot see.
+- (idea by coach) The email is hired so a later cancel does not leave him preparing a lesson the database already released.
+- (idea by coach) The email is hired to be readable on a phone lock screen between classes.
+- (idea by coach) The email is hired to carry the follow-up the confirmation line no longer promises; the page now only says he sees the hold.
+- (idea by coach) The email is hired to look different when the parent address is his own test booking.
+- (idea by coach) The email is hired to shout when the lesson is inside a few hours and stay quiet when it is next week.
+- (technique) started SCAMPER Method
+- (idea by coach) Substitute a text of the same facts and keep the email as the copy he can forward later.
+- (idea by coach) Combine service and topic in the subject when a topic was typed: Clarinet Thu 4:00pm, then the topic.
+- (idea by coach) Adapt a calendar invite so the 60-minute lesson and the 30-minute travel gap land on his calendar.
+- (idea by coach) The booking_created log keeps the student name out on purpose; the mail is the one channel allowed to carry that withheld detail, to this mailbox only.
+- (idea by coach) Put the same notice to a second use: a Sunday list of holds he has not answered yet.
+- (idea by coach) Eliminate the body and let the subject plus Reply-To carry the whole message.
+- (idea by coach) Reverse the addressee: the parent is To and Ethan is the only Cc, so the thread starts in the family's inbox.
+- (idea by coach) Add a one-tap seen link that marks the booking acknowledged on the admin list.
+- (idea by coach) Prefix clarinet and math so the inbox sorts the two jobs before he reads the body.
+- (idea by coach) Send again 24 hours before the lesson, because the booking mail will sit under school mail.
+- (technique) started Worst Possible Idea
+- (idea by coach) Worst is mailing the booking to a public address; the flip is one private recipient, giri.ethan@gmail.com, kept out of the git repo.
+- (idea by coach) Worst is sending before the database commit; the flip is send only after the hold has returned 201.
+- (idea by coach) Worst is a blank subject and a JSON dump of the row; the flip is one human sentence and then labeled lines.
+- (idea by coach) Worst is twelve copies from a retry loop; the flip is one mail per booking id.
+- (idea by coach) Worst is putting the claim token or the admin password in the mail; the flip is a link to the availability page, and login stays login.
+- (idea by coach) Worst is mailing every open slot each morning; the flip is mail only the change from open to booked.
+- (idea by coach) Worst is inventing the student's age or school; the flip is only fields the family typed, and topic shown as not given when empty.
+- (idea by coach) Worst is a From address on a random workers.dev host that lands in spam; the flip is a stable From name on a domain he controls.
+- (idea by coach) Worst is the mail telling Ethan that Ethan will follow up; the flip is one line that names his next action.
+- (idea by coach) Worst is an image-heavy newsletter; the flip is plain text a phone can read in two seconds.
+- (technique) started One Feature Only
+- (idea by coach) If the mail can keep one fact, keep the start time formatted in America/Phoenix, because the row is stored in UTC.
+- (idea by coach) If the mail can keep one behavior, set Reply-To to the parent, because details he cannot answer are a diary.
+- (idea by coach) If the mail can keep one name, keep the student name spelled exactly as typed.
+- (idea by coach) If the mail can keep one distinction, keep math versus clarinet, because the prep is a different job.
+- (idea by coach) If the mail can keep one safety, keep a failure notice for the case where the hold saved and the mail never left.
+- (idea by coach) If the mail can keep one line, the lock screen is Thu 4:00pm clarinet and the student name.
+- (idea by coach) If the mail can keep one contact method, keep the phone number, because some families will not read mail.
+- (idea by coach) If the mail can keep one warning, keep this is upcoming hold 2 of 2 for this email.
+- (idea by coach) If the mail can keep one sentence about the lesson, keep the topic they typed.
+- (idea by coach) If the mail can keep one handle for later, keep the booking id so a cancel on the admin page can be matched to this mail.
+- (technique) started Ship in 60 Minutes
+- (idea by coach) Ship with whatever send path Cloudflare already allows: one plain-text body, no template product.
+- (idea by coach) Five labeled lines and nothing else is a finished mail.
+- (idea by coach) Reuse the Phoenix formatter already in the Worker so the mail does not invent a second clock.
+- (idea by coach) Cut the family's copy. The request is one inbox, giri.ethan@gmail.com.
+- (idea by coach) Cut cancel mail, reminder mail, and the weekly digest. Ship the created-hold mail only.
+- (idea by coach) If no mailer is connected yet, say so. A richer log line is not the email.
+- (idea by coach) Hard-code the one recipient in a Worker secret, not in the page and not in git.
+- (idea by coach) Return the family's 201 before the mailer answers. If the send throws, log email_failed with the booking id.
+- (idea by coach) Use the booking id as the idempotency key so a double tap cannot look like two lessons.
+- (idea by coach) Prove it by holding one clarinet hour and one math hour and reading both on a phone.
+- (technique) started Cursed Genie
+- (idea by coach) The wish email me the details is granted by mailing every past family too; the patch is one To and no Cc.
+- (idea by coach) The genie includes other students from neighboring slots; the patch is only the row that just committed.
+- (idea by coach) The genie sends the claim token and the raw SQL; the patch is a fixed allow-list of fields.
+- (idea by coach) The genie waits until he next opens a laptop and the hour has passed; the patch is send at commit, and the subject says how soon.
+- (idea by coach) The genie deletes the database row and leaves the mail as the only record; the patch is the database stays canonical.
+- (idea by coach) The genie prints the timestamp in UTC so a 4pm Phoenix lesson looks like late evening; the patch is America/Phoenix written in the body.
+- (idea by coach) The genie sends four mails because the phone retried the form; the patch is one send keyed by booking id.
+- (idea by coach) The genie forwards a topic that accidentally contained a password into a marketing tool; the patch is show the topic once and subscribe it nowhere.
+- (idea by coach) The genie sends the words a booking happened and calls that the details; the patch is when, who, service, parent email, phone, and topic or none.
+- (idea by coach) The genie stores Ethan's Gmail password on the Worker to send as him; the patch is a send API and a secret, never the mailbox password.
+- (technique) started Alien Anthropologist
+- (idea by coach) The human who must travel is notified by a system that never asked where anyone lives.
+- (idea by coach) The page tells the family he sees the hold, while the screen he would see it on may be closed.
+- (idea by coach) Clarinet and math become the same beep even though the work waiting for him is not the same work.
+- (idea by coach) He can cancel in the browser and the family is never told, so a talkative booking mail makes the silence of cancel louder.
+- (idea by coach) The signal lands in the same inbox as school newsletters, so the first real message has to be watched for spam.
+- (idea by coach) The topic is collected, dropped from the log, and would exist for a human only if this mail carries it.
+- (idea by coach) A sibling under the same parent email can fill the cap of two, and nothing would tell him the next attempt will be refused.
+- (idea by coach) One Gmail address is the teacher, the site owner, and the person who has to reply.
+- (idea by coach) Details to the family means did you get it, and details to him means what do I teach.
+- (idea by coach) A hold is allowed two hours from now, which is a short fuse for a channel people check between classes.
+- (technique) started Utopia vs Dystopia Split-Screen
+- (idea by coach) Utopia is one buzz, the subject is the lesson, he replies see you Thursday from the lock screen, and the parent receives that reply.
+- (idea by coach) Utopia is a failed send shown as a mark on the availability page, so silence is not treated as success.
+- (idea by coach) Utopia is the message landing in a Tutoring label rather than Promotions.
+- (idea by coach) The dystopia to design against is missing the hour because the notice sat in spam.
+- (idea by coach) Dystopia is a parent typing a private note into topic and that note living in Gmail forever, so the body is not piped into another tool.
+- (idea by coach) Dystopia is archiving the mail, cancelling the hold, and the mail still reading as if the hour is his.
+- (idea by coach) The line that serves both futures is Held, not yet accepted by you, so a hold is not mistaken for a promise he already made.
+- (idea by coach) Dystopia is publishing giri.ethan@gmail.com in the repository and collecting junk; keep the address in a secret.
+- (idea by coach) Utopia six months later is the same labeled lines still scanning, because the mail never turned into a paragraph.
+- (idea by coach) The move that wins in both futures is send the mail, and keep the admin list as the place he checks when he does not trust the inbox.
+- (technique) started Kill the Crown Jewel
+- (idea by coach) Delete the details and the mail only says a hold landed, with a link to the availability page. That still beats a console.log.
+- (idea by coach) Delete the details and the subject is 1 new hold, so a child's name never reaches a lock screen in a classroom.
+- (idea by coach) Delete the instant details and replace them with a fixed-hour daily count. That redesign loses the moment the person books.
+- (idea by coach) Reply-To without a name forces him to ask the parent who this is, which shows the student name cannot actually be cut.
+- (idea by coach) The privacy version that survives the cut is a boring subject, with the details only after the phone is unlocked.
+- (idea by coach) After the details are cut, the phone number is the field he misses first when he needs to call.
+- (idea by coach) A deep link to that exact booking is useless on a phone where he is not logged in.
+- (idea by coach) Instant mail with details is the product that matches when a person books. A digest is a different product.
+- (idea by coach) With the details gone, what stays sacred is that it happened, when it is, and a way to answer the human.
+- (idea by coach) Topic stays out of the subject because topics run long and get personal. It belongs under the lock screen.
+- (technique) started Secret Wish Confession
+- (idea by coach) He wants the family to feel answered at once even when he is inside a lesson and cannot write.
+- (idea by coach) He wants a one-word reply of yes to become the message the parent actually receives.
+- (idea by coach) He wants silence when he books a test with his own address, and a loud mail when the address is someone else's.
+- (idea by coach) He wants the 30-minute travel gap mentioned so the drive is not a surprise in the driveway.
+- (idea by coach) He wants the second-of-two warning so he is not the person who surprises a parent with the cap.
+- (idea by coach) He wants the child's name left exactly as the parent typed it, not cleaned up by a formatter.
+- (idea by coach) He wants a late-night hold to still send, with the subject prefixed so it does not demand a midnight reply.
+- (idea by coach) He wants to forward the mail weeks later and have it still make sense with no other context.
+- (idea by coach) He wants one extra word of tone, clarinet or math, and no brand system around it.
+- (idea by coach) He wants the inbox to remember the lesson if the admin page is the thing that breaks.
+- (technique) started How Might We
+- (idea by coach) Make the locked phone enough: subject is service, weekday, date, and Phoenix time, without the child's name.
+- (idea by coach) Make reply the default: From a no-reply address, Reply-To the parent, last line says reply goes to the family.
+- (idea by coach) Tell him the cap in the body: how many upcoming holds this email has after this one, out of 2.
+- (idea by coach) Let the family's confirmation return even if the mailer is down, and show on the admin list that this hold was not mailed.
+- (idea by coach) Put the student name on the first body line, not in the subject, when the phone may be face-up in a classroom.
+- (idea by coach) If the parent email is giri.ethan@gmail.com, start the subject with TEST.
+- (idea by coach) Attach a calendar part of 60 minutes and let the preceding block remember the 30-minute travel gap.
+- (idea by coach) When topic is empty, print Topic: not given, rather than omitting the line and looking broken.
+- (idea by coach) A cancel mail in the same thread is a real second product. Name it and leave it out of this cut.
+- (idea by coach) Put the booking id in the first real mail and a line that the notice path works, so the test proves itself.
+- (technique) started Crank the Dial to 11
+- (idea by coach) Dial speed to the extreme: subject plus four lines, sent from the same Worker request, no template engine.
+- (idea by coach) The speed dial breaks if the mail leaves before Turnstile and before the commit. It stays after both.
+- (idea by coach) Dial size down: when, student, service, and the reply address. Phone and topic are the next two lines if anything else fits.
+- (idea by coach) Dial the inbox preview: the topic shows in the list, so fractions is visible before the message is opened.
+- (idea by coach) Dial the dossier up, pasting every prior booking for that email, then stop. Show the count only.
+- (idea by coach) Dial cost to the floor: one verified recipient and the platform's own send, no marketing account.
+- (idea by coach) Dial consistency up: the body repeats the sentence the admin page uses for that hold, so the two screens cannot drift.
+- (idea by coach) Dial delay up until he has ignored the admin page for 15 minutes. That hides the happy path. Send at once instead.
+- (idea by coach) Dial voice to the most human line that is still true: the parent's child held clarinet at 4:00pm Phoenix.
+- (idea by coach) Dial reliability to a double send and it breaks trust. One booking id, one mail.
+- (insight) The job is not an archive of the form. It is a lock-screen fact, service plus Phoenix time, and a way to reply to the parent without opening the admin page.
+- (insight) Reply-To the parent is the same idea in three hats: the job to be done, the one feature worth keeping, and the utopian lock-screen reply. Without it the mail is a diary.
+- (insight) Reliability is one rule: send only after the hold returns 201, never let the mail be the only record, and do not make the family wait on the mailer. A failed send is logged against the booking id and ought to show on the admin list.
+- (insight) The subject and body split is the privacy answer. Service and America/Phoenix time sit on the lock screen. The student name, spelled as typed, and the topic sit under the unlock. Topic stays out of the subject because it runs long and gets personal.
+- (insight) The minimum body that survived every cut: Phoenix time, student name, math or clarinet, parent email as Reply-To, phone, topic or not given, upcoming count out of 2, and the booking id.
+- (insight) One recipient, giri.ethan@gmail.com, stored as a Worker secret and not in git. One mail per booking id. Plain text. A stable From on a domain he controls. Never his Gmail password on the Worker.
+- (insight) The clock in the mail is America/Phoenix, the same clock the Worker already uses. UTC in the body is how he shows up at the wrong hour.
+- (insight) The admin list stays the source of truth when the inbox and the database disagree. Cancel mail, a 24-hour reminder, a Sunday digest, and a one-word yes that replies for him are real products, and they are a later cut.
+- (insight) Chosen direction: after the booking row commits, send one plain-text mail to giri.ethan@gmail.com. Subject is service plus Phoenix date and time, with no child name. First body line is Held, not yet accepted by you. Then the minimum fields. Reply-To is the parent. The family's 201 does not wait on the mailer. If send fails, log email_failed with the booking id. If the parent address is his own, prefix the subject with TEST. Prove it with one clarinet hold and one math hold, read on a phone.

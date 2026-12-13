@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spotlight — Ethan Giri</title>
+  <style>
+    :root {
+      --surface: #0c0b0a;
+      --ink: #f6f1e7;
+      --muted: #c8bfb2;
+      --primary: #e4c48a;
+      --accent: #f0d7a8;
+      --border: rgba(246, 241, 231, 0.24);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #161513; color: #eee; font-family: "Avenir Next", "Helvetica Neue", "Segoe UI", sans-serif; }
+    .studio { max-width: 1200px; margin: 0 auto; padding: 16px; }
+    .studio-bar { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .rationale { margin: 0; max-width: 46rem; font-size: 0.92rem; line-height: 1.4; color: #ddd; }
+    .controls { display: flex; flex-wrap: wrap; gap: 6px; }
+    .controls button { font: 600 0.78rem/1 "Avenir Next", "Segoe UI", sans-serif; padding: 7px 10px; border-radius: 999px; border: 1px solid #666; background: transparent; color: #eee; cursor: pointer; }
+    .controls button.on { background: #e4c48a; color: #1a140c; border-color: #e4c48a; }
+    .stage { display: flex; justify-content: center; }
+    .device { width: min(1120px, 100%); min-height: 640px; position: relative; color: var(--ink); background: #0c0b0a center/cover no-repeat; overflow: hidden; container-type: inline-size; }
+    .device .photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; }
+    .scrim { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,7,6,0.88) 0%, rgba(8,7,6,0.55) 46%, rgba(8,7,6,0.15) 100%); }
+    .stage[data-view="phone"] .device { width: 390px; min-height: 780px; border-radius: 28px; }
+    .stage[data-view="phone"] .scrim { background: linear-gradient(180deg, rgba(8,7,6,0.35) 0%, rgba(8,7,6,0.88) 58%); }
+    .content { position: relative; z-index: 1; min-height: 640px; display: flex; flex-direction: column; padding: 22px 28px 32px; }
+    .stage[data-view="phone"] .content { min-height: 780px; }
+    .nav { display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+    .brand { color: inherit; text-decoration: none; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.78rem; }
+    .nav-links { display: flex; gap: 16px; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; }
+    .nav-links a { color: var(--muted); text-decoration: none; }
+    .nav-links a.book { color: #1a140c; background: var(--primary); padding: 8px 12px; text-decoration: none; }
+    .hero { margin-top: auto; max-width: 38rem; }
+    .ring { width: 54px; height: 54px; border: 1px solid var(--accent); border-radius: 50%; margin-bottom: 18px; box-shadow: 0 0 0 10px rgba(228, 196, 138, 0.08); }
+    .kicker { margin: 0 0 10px; letter-spacing: 0.16em; text-transform: uppercase; font-size: 0.72rem; color: var(--primary); }
+    h1 { margin: 0; font-weight: 600; font-size: clamp(3rem, 6vw, 5rem); letter-spacing: -0.045em; line-height: 0.92; }
+    .role { margin: 14px 0 0; font-size: 1.15rem; color: var(--accent); }
+    .lead { margin: 12px 0 0; color: var(--muted); line-height: 1.45; max-width: 34rem; }
+    .actions { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+    .actions a { text-decoration: none; color: var(--ink); border: 1px solid var(--border); padding: 12px 14px; font-size: 0.92rem; }
+    .actions a.solid { background: var(--primary); color: #1a140c; border-color: var(--primary); }
+    .held { margin-top: 22px; padding: 14px 16px; background: rgba(12,11,10,0.72); border: 1px solid var(--primary); max-width: 28rem; }
+    .held p { margin: 6px 0 0; color: var(--muted); }
+    .device[data-state="story"] .pane-book,
+    .device[data-state="story"] .pane-held,
+    .device[data-state="book"] .pane-story,
+    .device[data-state="book"] .pane-held,
+    .device[data-state="held"] .pane-story,
+    .device[data-state="held"] .pane-book { display: none; }
+    @container (max-width: 720px) {
+      .content { padding: 16px 16px 22px; }
+      .nav-links { display: none; }
+      .nav-links a.book { display: inline-block; }
+      .nav { align-items: center; }
+      .nav-links { display: flex; }
+      .nav-links a:not(.book) { display: none; }
+      h1 { font-size: 3.3rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="studio">
+    <div class="studio-bar">
+      <p class="rationale">Spotlight. The photograph is the page. Black, a warm metal highlight from the keys, and the words sitting in the dark edge of the picture.</p>
+      <div class="controls">
+        <button type="button" data-set="view" data-val="desk" class="on">Desktop</button>
+        <button type="button" data-set="view" data-val="phone">Phone</button>
+        <button type="button" data-set="state" data-val="story" class="on">Story</button>
+        <button type="button" data-set="state" data-val="book">Book</button>
+        <button type="button" data-set="state" data-val="held">Held</button>
+      </div>
+    </div>
+    <div class="stage" data-view="desk">
+      <article class="device" data-state="story">
+        <img class="photo" src="../../../images/clarinet.jpg" alt="">
+        <div class="scrim"></div>
+        <div class="content">
+          <nav class="nav">
+            <a class="brand" href="#home">Ethan Giri</a>
+            <div class="nav-links">
+              <a href="#music">Music</a>
+              <a href="#about">About</a>
+              <a href="#clarinet">Clarinet</a>
+              <a href="#math">Math</a>
+              <a class="book" href="#book">Book</a>
+            </div>
+          </nav>
+          <div class="hero">
+            <svg class="ring" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="20" fill="none" stroke="#e4c48a" stroke-width="1"/></svg>
+            <p class="kicker">Basha High School · Class of 2028</p>
+            <h1>Ethan Giri</h1>
+            <p class="role">Musician, student leader, and academic.</p>
+            <div class="pane-story">
+              <p class="lead">From the Carnegie Hall stage to the front of the band council.</p>
+            </div>
+            <div class="pane-book actions">
+              <a class="solid" href="#clarinet">Clarinet lessons · $30/hr</a>
+              <a href="#math">Math tutoring</a>
+            </div>
+            <div class="pane-held held">
+              <strong>Thursday 4:00 is held.</strong>
+              <p>Clarinet lesson. Add it to your calendar, or pick another hour.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+  <script>
+    document.querySelectorAll("[data-set]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.set;
+        const val = btn.dataset.val;
+        document.querySelector(".stage").dataset[key] = val;
+        document.querySelector(".device").dataset[key] = val;
+        document.querySelectorAll(`[data-set="${key}"]`).forEach((b) => b.classList.toggle("on", b === btn));
+      });
+    });
+  </script>
+</body>
+</html>
