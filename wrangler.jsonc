@@ -3,6 +3,12 @@
   "name": "ethangiri-tutoring",
   "workers_dev": true,
   "preview_urls": false,
+  "routes": [
+    {
+      "pattern": "www.ethangiri.com",
+      "custom_domain": true
+    }
+  ],
   "main": "worker/src/index.ts",
   "compatibility_date": "2026-10-15",
   "compatibility_flags": ["nodejs_compat"],
