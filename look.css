@@ -50,7 +50,6 @@
 
 .card,
 .stat-card,
-.audio-ph,
 .gpa-banner,
 .stretch,
 input,
@@ -121,20 +120,6 @@ select,
 }
 .achv-list .t { font-size: clamp(1.1rem, 1.7vw, 1.4rem); }
 .achv-list .d { margin-top: 6px; }
-
-.audio-ph {
-  align-self: start;
-  background: transparent;
-  border: 0;
-  border-top: 1px solid var(--border);
-  padding: 18px 0;
-}
-.audio-ph .note {
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--text-dim);
-}
 
 .lead-grid { gap: 0 48px; }
 .lead-card {
