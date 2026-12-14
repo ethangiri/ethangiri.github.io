@@ -17,7 +17,6 @@
 
 .section-head { margin-bottom: 36px; }
 .section-head h2,
-.contact-card h2,
 .lead-card h3,
 .achv-list .t,
 .stat-num,
@@ -30,8 +29,7 @@
   text-transform: uppercase;
   line-height: 0.9;
 }
-.section-head h2,
-.contact-card h2 {
+.section-head h2 {
   font-size: clamp(2.2rem, 5.6vw, 4.1rem);
   margin-top: 16px;
   line-height: 1;
@@ -159,13 +157,6 @@ select,
   padding: 18px 0 0;
 }
 .gpa-banner .big { font-size: 2.9rem; }
-
-.contact-card {
-  text-align: left;
-  border-top: 1px solid var(--border);
-  padding: 48px 0 0;
-}
-.contact-actions { justify-content: flex-start; }
 
 .still { margin: 0; }
 .still img {
