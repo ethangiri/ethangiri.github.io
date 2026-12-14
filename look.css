@@ -182,6 +182,15 @@ select,
 }
 .contact-actions { justify-content: flex-start; }
 
+.still { margin: 0; }
+.still img {
+  display: block;
+  width: 100%;
+  height: min(46vh, 460px);
+  object-fit: cover;
+  object-position: 62% center;
+}
+
 .details-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
