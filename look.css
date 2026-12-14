@@ -182,8 +182,32 @@ select,
 }
 .contact-actions { justify-content: flex-start; }
 
+.details-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  border-top: 0;
+  border-bottom: 1px solid var(--border);
+  padding: 40px 0;
+}
+.detail-item .label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--mint);
+  margin-bottom: 10px;
+}
 .detail-item .value { font-size: clamp(2.4rem, 5vw, 3.6rem); }
-.details-row { border-top: 0; }
+.detail-item .note {
+  color: var(--text-soft);
+  font-size: 0.95rem;
+  margin-top: 8px;
+  max-width: 360px;
+}
+@media (max-width: 700px) {
+  .details-row { grid-template-columns: 1fr; gap: 28px; }
+}
 
 .cred-grid { gap: 0 40px; }
 .cred {
