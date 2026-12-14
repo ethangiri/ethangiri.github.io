@@ -147,24 +147,13 @@
         .tab-panel { display: none; animation: fade 0.4s ease; }
         .tab-panel.active { display: block; }
         @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-        .panel-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 22px; }
+        .panel-grid { display: grid; grid-template-columns: 1fr; gap: 22px; }
         .achv-list { list-style: none; display: flex; flex-direction: column; gap: 14px; }
         .achv-list li { display: flex; gap: 13px; align-items: flex-start; }
         .achv-list .mk { color: var(--mint); flex-shrink: 0; margin-top: 3px; }
         .achv-list .mk svg { width: 19px; height: 19px; }
         .achv-list .t { font-weight: 600; color: var(--text); font-family: inherit; font-size: 0.98rem; }
         .achv-list .d { color: var(--text-soft); font-size: 0.92rem; }
-        .audio-ph {
-            border-radius: 16px; border: 1px dashed var(--border-strong);
-            background: var(--bg-2); padding: 22px; display: flex; flex-direction: column; gap: 14px;
-        }
-        .audio-ph .row { display: flex; align-items: center; gap: 14px; }
-        .audio-ph .play { width: 46px; height: 46px; border-radius: 50%; background: var(--mint); display: grid; place-items: center; color: #1a140c; flex-shrink: 0; }
-        .audio-ph .play svg { width: 20px; height: 20px; }
-        .audio-ph .bar { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); flex: 1; overflow: hidden; }
-        .audio-ph .bar span { display: block; height: 100%; width: 35%; background: var(--mint); border-radius: 999px; }
-        .audio-ph .note { color: var(--text-dim); font-size: 0.82rem; }
-
         /* Leadership */
         .lead-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
         .lead-card { position: relative; overflow: hidden; }
@@ -312,9 +301,6 @@
                             <li><div><div class="t">Arizona All-State Band</div><div class="d">Auditioned in for 8th, 9th, and 10th grade, plus the top Concert Ensemble at Basha (9th).</div></div></li>
                             <li><div><div class="t">Outstanding Performer of the Year</div><div class="d">Awarded in 9th grade.</div></div></li>
                         </ul>
-                        <div class="audio-ph">
-                            <div class="note">Audio sample placeholder — embed a clarinet recording here later.</div>
-                        </div>
                     </div>
                 </div>
                 <!-- Saxophone -->
@@ -324,9 +310,6 @@
                             <li><div><div class="t">Top Jazz Ensemble at Basha</div><div class="d">Auditioned into the top jazz group on tenor saxophone (10th grade).</div></div></li>
                             <li><div><div class="t">Superior with Distinction</div><div class="d">Earned at the Area Jazz Festival (10th grade).</div></div></li>
                         </ul>
-                        <div class="audio-ph">
-                            <div class="note">Audio sample placeholder — embed a jazz solo here later.</div>
-                        </div>
                     </div>
                 </div>
                 <!-- Percussion -->
@@ -336,9 +319,6 @@
                             <li><div><div class="t">WGAZ Open Class State Champions</div><div class="d">Basha Indoor Percussion Ensemble (Winter Drumline), 10th grade — and a member every year since 9th.</div></div></li>
                             <li><div><div class="t">Basha Snareline</div><div class="d">Auditioned for a spot on the snareline (11th grade).</div></div></li>
                         </ul>
-                        <div class="audio-ph">
-                            <div class="note">Video/audio placeholder — embed a drumline clip here later.</div>
-                        </div>
                     </div>
                 </div>
                 <!-- Marching -->
@@ -348,9 +328,6 @@
                             <li><div><div class="t">Basha Bear Regiment</div><div class="d">Marching every year since 9th grade in the Basha Bands marching program.</div></div></li>
                             <li><div><div class="t">Featured Clarinet Quartet</div><div class="d">Spotlighted role in the 10th-grade production.</div></div></li>
                         </ul>
-                        <div class="audio-ph">
-                            <div class="note">Field show video placeholder — embed a marching clip here later.</div>
-                        </div>
                     </div>
                 </div>
             </div>
