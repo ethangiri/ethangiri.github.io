@@ -71,8 +71,20 @@
           </form>
           <p class="msg" id="status" role="status"></p>
           <p class="legend">A stretch from 3:15–5:45 PM becomes 3:15–4:15 and 4:45–5:45. An outline is open. A filled hour is reserved.</p>
-          <h3 class="day-range">Next 10 days</h3>
+          <div class="week-bar">
+            <button type="button" class="btn btn-ghost small" id="prevWeek">Previous</button>
+            <h3 id="weekLabel"></h3>
+            <button type="button" class="btn btn-ghost small" id="nextWeek">Next</button>
+          </div>
+          <div class="banner hidden" id="closedBanner">
+            <p>This week is closed.</p>
+            <button type="button" class="btn btn-ghost" id="reopenWeek">Reopen this week</button>
+          </div>
           <div id="calendar"></div>
+          <div class="week-actions">
+            <button type="button" class="btn btn-primary" id="copyDays" disabled>Copy selected days to next week</button>
+            <button type="button" class="btn btn-ghost" id="closeWeek">Mark this week closed</button>
+          </div>
           <div class="reserve detail" id="detail" hidden>
             <h3 id="detailTitle"></h3>
             <p id="detailService" class="eyebrow"></p>
@@ -100,17 +112,26 @@
       history.replaceState(null, "", location.pathname + location.hash);
     }
 
-    const { api, addDays, phoenixToday, formatSlot, formatRange, formatSpan, dateKey, longDay, serviceLabel } = window.Tutoring;
-    const DAY_COUNT = 10;
+    const { api, addDays, phoenixToday, mondayOf, weekDates, formatWeek, formatSlot, formatRange, formatSpan, dateKey, longDay, serviceLabel } = window.Tutoring;
     const loginCard = document.getElementById("loginCard");
     const editor = document.getElementById("editor");
     const calendar = document.getElementById("calendar");
     const status = document.getElementById("status");
     const detail = document.getElementById("detail");
+    const copyDays = document.getElementById("copyDays");
+    const closeWeek = document.getElementById("closeWeek");
+    const reopenWeek = document.getElementById("reopenWeek");
+    const closedBanner = document.getElementById("closedBanner");
+    const prevWeek = document.getElementById("prevWeek");
+    const nextWeek = document.getElementById("nextWeek");
     let slots = [];
     let windows = [];
     let active = null;
     let busy = false;
+    let weekMonday = mondayOf(phoenixToday());
+    let weekClosed = false;
+    let selected = new Set();
+    let loadSeq = 0;
 
     function minutesLabel(minutes) {
       const hour = Math.floor(minutes / 60);
@@ -147,15 +168,74 @@
       return next >= 8 * 60 && next + 60 <= 21 * 60;
     }
 
-    function upcomingDays() {
-      const today = phoenixToday();
-      const start = dayIsOpenable(today) ? today : addDays(today, 1);
-      const days = [];
-      for (let index = 0; index < DAY_COUNT; index += 1) {
-        const date = addDays(start, index);
-        if (date && dayIsOpenable(date)) days.push(date);
+    function shownDays() {
+      return weekDates(weekMonday).filter(Boolean);
+    }
+
+    function openableDays() {
+      return shownDays().filter((date) => dayIsOpenable(date));
+    }
+
+    function weekdayName(date) {
+      return longDay(date).split(",")[0];
+    }
+
+    function joinNames(names) {
+      if (names.length <= 1) return names[0] || "";
+      if (names.length === 2) return `${names[0]} and ${names[1]}`;
+      return `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
+    }
+
+    function dayHasFreeTime(date) {
+      const dayWindows = windows.filter((item) => dateKey(item.startsAt) === date);
+      return dayWindows.some((item) => slots.some((slot) => slot.windowId === item.id && slot.status === "open"));
+    }
+
+    function skipPhrase(items, filled) {
+      const names = items.map((item) => weekdayName(item.date));
+      if (!names.length) return "";
+      if (filled) {
+        return names.length === 1
+          ? `${names[0]} already has a stretch.`
+          : `${joinNames(names)} already have a stretch.`;
       }
-      return days;
+      return names.length === 1
+        ? `${names[0]} cannot be opened.`
+        : `${joinNames(names)} cannot be opened.`;
+    }
+
+    function copyStatus(copied, skipped) {
+      const copiedNames = copied.map((date) => weekdayName(date));
+      const filled = skipped.filter((item) => item.reason === "filled");
+      const blocked = skipped.filter((item) => item.reason !== "filled");
+      const skipBits = [];
+      if (filled.length) skipBits.push(`Skipped ${joinNames(filled.map((item) => weekdayName(item.date)))}: that day already has a stretch.`);
+      if (blocked.length) skipBits.push(`Skipped ${joinNames(blocked.map((item) => weekdayName(item.date)))}: that day cannot be opened.`);
+      if (!copiedNames.length) {
+        const reasons = [skipPhrase(filled, true), skipPhrase(blocked, false)].filter(Boolean);
+        return reasons.length ? `Nothing copied. ${reasons.join(" ")}` : "Nothing copied.";
+      }
+      if (!skipped.length) return `Copied ${joinNames(copiedNames)} to next week.`;
+      return `Copied ${joinNames(copiedNames)}. ${skipBits.join(" ")}`;
+    }
+
+    function setWeekControls() {
+      const locked = busy;
+      const upcoming = openableDays();
+      const addButton = document.querySelector("#windowForm button[type=submit]");
+      prevWeek.disabled = locked;
+      nextWeek.disabled = locked;
+      closeWeek.disabled = locked;
+      reopenWeek.disabled = locked;
+      copyDays.disabled = locked || selected.size === 0;
+      document.getElementById("windowDate").disabled = locked || !upcoming.length;
+      document.getElementById("windowStart").disabled = locked || !upcoming.length;
+      document.getElementById("windowEnd").disabled = locked || !upcoming.length;
+      addButton.disabled = locked || !upcoming.length;
+      document.getElementById("cancelBooking").disabled = locked;
+      calendar.querySelectorAll("button, input[type=checkbox]").forEach((control) => {
+        control.disabled = locked;
+      });
     }
 
     function alignTimes(date) {
@@ -198,10 +278,13 @@
     }
 
     function render() {
-      const upcoming = upcomingDays();
+      const upcoming = openableDays();
       const dateSelect = document.getElementById("windowDate");
       const previousDate = dateSelect.value;
       const addButton = document.querySelector("#windowForm button[type=submit]");
+      document.getElementById("weekLabel").textContent = formatWeek(weekMonday);
+      closedBanner.classList.toggle("hidden", !weekClosed);
+      closeWeek.hidden = weekClosed;
       dateSelect.replaceChildren();
       for (const date of upcoming) {
         const option = document.createElement("option");
@@ -217,20 +300,43 @@
       } else if (upcoming.includes(previousDate)) {
         dateSelect.value = previousDate;
       }
-      dateSelect.disabled = !upcoming.length;
-      document.getElementById("windowStart").disabled = !upcoming.length;
-      document.getElementById("windowEnd").disabled = !upcoming.length;
-      addButton.disabled = !upcoming.length;
+      dateSelect.disabled = busy || !upcoming.length;
+      document.getElementById("windowStart").disabled = busy || !upcoming.length;
+      document.getElementById("windowEnd").disabled = busy || !upcoming.length;
+      addButton.disabled = busy || !upcoming.length;
       if (upcoming.length) alignTimes(dateSelect.value);
 
       const wrap = document.createElement("div");
       wrap.className = "day-list";
-      for (const date of upcoming) {
+      const today = phoenixToday();
+      for (const date of shownDays()) {
         const dayWindows = windows.filter((item) => dateKey(item.startsAt) === date);
         const section = document.createElement("section");
+        if (date < today) section.className = "past";
+        const head = document.createElement("div");
+        head.className = "day-head";
         const heading = document.createElement("h4");
         heading.textContent = longDay(date);
-        section.append(heading);
+        head.append(heading);
+        if (dayHasFreeTime(date)) {
+          const pick = document.createElement("label");
+          pick.className = "pick";
+          const box = document.createElement("input");
+          box.type = "checkbox";
+          box.checked = selected.has(date);
+          box.disabled = busy;
+          box.addEventListener("change", () => {
+            if (busy) return;
+            if (box.checked) selected.add(date);
+            else selected.delete(date);
+            setWeekControls();
+          });
+          pick.append(box, document.createTextNode("Copy this day"));
+          head.append(pick);
+        } else {
+          selected.delete(date);
+        }
+        section.append(head);
         if (!dayWindows.length) {
           const empty = document.createElement("p");
           empty.className = "legend";
@@ -242,19 +348,21 @@
         for (const item of dayWindows) {
           const box = document.createElement("div");
           box.className = "stretch";
-          const head = document.createElement("div");
-          head.className = "stretch-head";
+          const stretchHead = document.createElement("div");
+          stretchHead.className = "stretch-head";
           const title = document.createElement("strong");
           title.textContent = formatSpan(item.startsAt, item.endsAt);
           const remove = document.createElement("button");
           remove.type = "button";
           remove.className = "btn btn-ghost small";
           remove.textContent = "Remove";
+          remove.disabled = busy;
           remove.addEventListener("click", () => {
+            if (busy) return;
             if (!confirm("Remove this stretch? Open hours in it will close.")) return;
             mutate("DELETE", `/api/admin/windows/${item.id}`);
           });
-          head.append(title, remove);
+          stretchHead.append(title, remove);
           const chips = document.createElement("div");
           chips.className = "hour-chips";
           for (const slot of slots.filter((slot) => slot.windowId === item.id)) {
@@ -275,12 +383,13 @@
             }
             chips.append(button);
           }
-          box.append(head, chips);
+          box.append(stretchHead, chips);
           section.append(box);
         }
         wrap.append(section);
       }
       calendar.replaceChildren(wrap);
+      setWeekControls();
     }
 
     function showDetail(slot) {
@@ -300,60 +409,80 @@
       topic.textContent = note ? `${booking.service === "music" ? "Note" : "Topics"}: ${note}` : "";
     }
 
-    async function load() {
+    async function load(afterStatus, requestedMonday) {
+      const seq = ++loadSeq;
+      const monday = requestedMonday || weekMonday;
       setStatus("Loading your hours…");
+      busy = true;
+      setWeekControls();
       try {
-        const days = upcomingDays();
-        if (!days.length) {
-          slots = [];
-          windows = [];
-          setStatus("No days to open.", "error");
-          render();
-          loginCard.hidden = true;
-          editor.hidden = false;
-          return;
-        }
-        const from = days[0];
-        const to = addDays(from, days.length);
+        const from = monday;
+        const to = addDays(from, 7);
         const data = await api(`/api/admin/slots?from=${from}&to=${to}`, { auth: true });
+        if (seq !== loadSeq) return;
+        weekMonday = monday;
         slots = data.slots;
         windows = data.windows;
+        weekClosed = Boolean(data.closed);
         const open = data.slots.filter((slot) => slot.status === "open").length;
         const booked = data.slots.filter((slot) => slot.status === "booked").length;
-        setStatus(`${open} open, ${booked} reserved in the next 10 days.`);
-        render();
+        if (afterStatus) setStatus(afterStatus.text, afterStatus.kind);
+        else if (!open && !booked) setStatus("No free time this week.");
+        else setStatus(`${open} open, ${booked} reserved this week.`);
         loginCard.hidden = true;
         editor.hidden = false;
       } catch (error) {
+        if (seq !== loadSeq) return;
         if (error.status === 401) {
           sessionStorage.removeItem("tutoringAdmin");
           showLogin(error.message);
           return;
         }
         setStatus(error.message, "error");
+      } finally {
+        if (seq === loadSeq) {
+          busy = false;
+          if (!editor.hidden) render();
+        }
       }
     }
 
-    async function mutate(method, path, json) {
+    async function mutate(method, path, json, afterStatus) {
       if (busy) return;
       busy = true;
+      setWeekControls();
       setStatus("Saving…");
       try {
-        await api(path, { method, json, auth: true });
+        const data = await api(path, { method, json, auth: true });
         detail.hidden = true;
-        await load();
+        selected = new Set();
+        const statusAfter = typeof afterStatus === "function" ? afterStatus(data) : afterStatus;
+        busy = false;
+        await load(statusAfter);
+        return data;
       } catch (error) {
         if (error.status === 401) {
           sessionStorage.removeItem("tutoringAdmin");
           showLogin(error.message);
         } else {
           const message = error.message;
+          busy = false;
           await load();
           if (!editor.hidden) setStatus(message, "error");
         }
       } finally {
         busy = false;
+        if (!editor.hidden) setWeekControls();
       }
+    }
+
+    function changeWeek(delta) {
+      if (busy) return;
+      const next = addDays(weekMonday, delta);
+      if (!next) return;
+      selected = new Set();
+      detail.hidden = true;
+      load(undefined, next);
     }
 
     document.getElementById("loginForm").addEventListener("submit", async (event) => {
@@ -379,6 +508,7 @@
     });
     document.getElementById("windowForm").addEventListener("submit", (event) => {
       event.preventDefault();
+      if (busy) return;
       const date = document.getElementById("windowDate").value;
       const startMinutes = Number(document.getElementById("windowStart").value);
       const endMinutes = Number(document.getElementById("windowEnd").value);
@@ -396,13 +526,32 @@
       }
       mutate("POST", "/api/admin/windows", { date, startMinutes, endMinutes });
     });
+    prevWeek.addEventListener("click", () => changeWeek(-7));
+    nextWeek.addEventListener("click", () => changeWeek(7));
+    copyDays.addEventListener("click", () => {
+      if (busy || !selected.size) return;
+      mutate("POST", "/api/admin/windows/copy", { dates: [...selected] }, (data) => ({
+        text: copyStatus(data.copied || [], data.skipped || []),
+        kind: (data.copied || []).length ? "ok" : "",
+      }));
+    });
+    closeWeek.addEventListener("click", () => {
+      if (busy) return;
+      mutate("POST", "/api/admin/weeks/close", { monday: weekMonday });
+    });
+    reopenWeek.addEventListener("click", () => {
+      if (busy) return;
+      mutate("POST", "/api/admin/weeks/reopen", { monday: weekMonday });
+    });
     document.getElementById("closeDetail").addEventListener("click", () => { detail.hidden = true; });
     document.getElementById("cancelBooking").addEventListener("click", () => {
-      if (!active || !active.booking) return;
+      if (busy || !active || !active.booking) return;
       if (!confirm(`Cancel ${active.booking.studentName}'s hour? The block becomes open again.`)) return;
       mutate("POST", `/api/admin/bookings/${active.booking.id}/cancel`);
     });
     document.getElementById("logout").addEventListener("click", () => {
+      loadSeq += 1;
+      busy = false;
       sessionStorage.removeItem("tutoringAdmin");
       showLogin("");
     });
