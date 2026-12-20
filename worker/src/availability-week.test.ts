@@ -444,8 +444,9 @@ test("Availability keeps past days visible, blocks empty-day select, and names s
 
 test("a hold confirmation names email, and text only when a phone was entered", () => {
   const booking = readFileSync(join(ROOT, "booking.js"), "utf8");
-  assert.match(booking, /Ethan was notified\. He will confirm by email and by text message\./);
+  assert.match(booking, /Ethan was notified\. He will confirm by text message\./);
   assert.match(booking, /Ethan was notified\. He will confirm by email\./);
+  assert.equal(booking.includes("confirm by email and by text message"), false);
 });
 
 test("a failed hold keeps the error line and hides the confirmation", () => {

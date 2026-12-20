@@ -513,7 +513,7 @@ function mountPublicCalendar(options) {
       hideReserve();
       confirmed.hidden = false;
       confirmedText.textContent = phone
-        ? `${formatSlot(data.booking.startsAt)} is held for ${data.booking.studentName}. Ethan was notified. He will confirm by email and by text message.`
+        ? `${formatSlot(data.booking.startsAt)} is held for ${data.booking.studentName}. Ethan was notified. He will confirm by text message.`
         : `${formatSlot(data.booking.startsAt)} is held for ${data.booking.studentName}. Ethan was notified. He will confirm by email.`;
       if (icsObjectUrl) URL.revokeObjectURL(icsObjectUrl);
       icsObjectUrl = icsUrl(data.booking.startsAt, options.summary);
