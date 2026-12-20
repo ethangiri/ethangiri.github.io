@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin availability brief — Ethan Giri</title>
+  <style>
+    :root {
+      --bg: #0c0b0a;
+      --ink: #f6f1e7;
+      --muted: #c8bfb2;
+      --dim: #9a9084;
+      --brass: #e4c48a;
+      --line: #3a342c;
+      --sans: "Avenir Next", "Helvetica Neue", "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); overflow-x: hidden; }
+    body { line-height: 1.5; }
+    a { color: var(--brass); }
+    .wrap { width: min(920px, calc(100% - 48px)); max-width: 100%; margin: 0 auto; padding: 40px 0 80px; }
+    h1, p, li, .flow div, .check, .card { overflow-wrap: anywhere; }
+    .kicker { letter-spacing: 0.16em; text-transform: uppercase; font-size: 0.72rem; font-weight: 600; color: var(--brass); }
+    h1 { font-size: clamp(2rem, 5vw, 3.4rem); line-height: 0.95; letter-spacing: -0.04em; margin: 12px 0 20px; }
+    h2 { font-size: 1.15rem; margin: 0 0 12px; }
+    p { color: var(--muted); margin: 0 0 12px; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 28px 0 36px; padding: 16px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    nav a { color: var(--muted); text-decoration: none; font-size: 0.86rem; letter-spacing: 0.04em; }
+    nav a:hover, nav a:focus { color: var(--brass); }
+    section { padding: 28px 0; border-bottom: 1px solid var(--line); }
+    ul { margin: 0; padding-left: 1.1rem; color: var(--muted); }
+    li { margin: 0 0 8px; }
+    .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0; }
+    .flow div, .check { border: 1px solid var(--line); padding: 12px; color: var(--ink); font-size: 0.92rem; }
+    .flow span, .check span { display: block; color: var(--brass); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 6px; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .card { border: 1px solid var(--line); padding: 16px; }
+    .card h3 { margin: 0 0 10px; font-size: 0.95rem; }
+    @media (max-width: 720px) {
+      .wrap { width: calc(100% - 32px); padding-top: 28px; }
+      h1 { font-size: 2rem; }
+      .flow, .pair { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="kicker">Product brief · final</div>
+    <h1>Copy chosen days. Leave the rest empty until Ethan says so.</h1>
+    <p>Ethan opens tutoring hours one stretch at a time. The same hours often repeat each week. This brief lets him copy selected days forward, reminds him when the next week is empty, and tells families how he will confirm a hold.</p>
+
+    <nav aria-label="Brief sections">
+      <a href="#summary">Summary</a>
+      <a href="#problem">Problem</a>
+      <a href="#solution">Solution</a>
+      <a href="#serves">Who it serves</a>
+      <a href="#success">Success</a>
+      <a href="#scope">Scope</a>
+      <a href="#assumptions">Assumptions</a>
+    </nav>
+
+    <section id="summary">
+      <h2>Executive summary</h2>
+      <p>Ethan selects the days to copy. Next week stays empty until he does. A daily check mails him when the next 7 Arizona days have no opened stretches. A week he marks closed stays silent.</p>
+      <p>Hold mail already arrives. The body will also show the customer email. From stays the site sender. Reply-To stays the customer. After a hold, the family is told Ethan was notified and will confirm by email, and by text message if they entered a phone number. Ethan texts himself to confirm.</p>
+      <p>v1 is the availability page, the reminder, the closed-week mark, the hold-mail line, and that booking note. Design the page next, then implement.</p>
+    </section>
+
+    <section id="problem">
+      <h2>Problem</h2>
+      <p>The availability page adds one stretch on one day. There is no way to carry chosen days forward, so future weeks stay empty until each stretch is entered again. The live calendar currently has no open hours.</p>
+      <p>Hold mail reaches the admin inbox, but the customer email sits only on Reply-To. After a hold, the family is not told that Ethan was notified or how he will confirm.</p>
+    </section>
+
+    <section id="solution">
+      <h2>Solution</h2>
+      <p>Keep one-hour lessons, 30 minutes of travel, and Arizona time. Keep Day / From / To for the first fill and one-off days. Show one week at a time. Copy selected days to the same weekdays next week, only when asked.</p>
+      <div class="flow" aria-label="Copy and reminder flow">
+        <div><span>1</span>Add a stretch</div>
+        <div><span>2</span>Select days this week</div>
+        <div><span>3</span>Copy to next week</div>
+        <div><span>4</span>Next week stays as copied</div>
+      </div>
+      <div class="check"><span>Daily 8:00 AM Arizona check</span>If the next 7 days have no opened stretches, mail Ethan once. If the week is marked closed, or hours exist, stay silent.</div>
+      <p>Hold mail adds the customer email in the body. After a family reserves an hour, the confirmation says Ethan was notified and will confirm by email. If they entered a phone number, Ethan texts himself to confirm, and the note says so.</p>
+    </section>
+
+    <section>
+      <h2>What makes it different</h2>
+      <p>A usual week can be copied without the calendar writing itself. Day selection keeps a skipped Tuesday from riding along with Thursday. The reminder covers the cost of that control: a forgotten empty week.</p>
+    </section>
+
+    <section id="serves">
+      <h2>Who it serves</h2>
+      <div class="pair">
+        <div class="card">
+          <h3>Ethan</h3>
+          <p>Opens hours and reads hold mail, often on a phone. He copies only the days he wants, and he texts families who left a number.</p>
+        </div>
+        <div class="card">
+          <h3>Families</h3>
+          <p>Book clarinet or math. They need next week’s hours to exist, and they need to know the hold is waiting on Ethan’s confirmation.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="success">
+      <h2>Success criteria</h2>
+      <ul>
+        <li>Selected days copy to the following week in one action. An unselected day stays unchanged.</li>
+        <li>A future week stays empty until Ethan copies or adds stretches.</li>
+        <li>When the next 7 Arizona days have no opened stretches, Ethan receives one reminder. A closed week sends none.</li>
+        <li>Hold mail shows student name, email, phone, and topic or note.</li>
+        <li>After a hold, the family sees that Ethan was notified and will confirm by email, and by text if they entered a phone number.</li>
+      </ul>
+    </section>
+
+    <section id="scope">
+      <h2>Scope</h2>
+      <div class="pair">
+        <div class="card">
+          <h3>In v1</h3>
+          <ul>
+            <li>Day / From / To stays for first fill and one-off days.</li>
+            <li>One week at a time. Copy selected days to next week.</li>
+            <li>Copy open hours only. Skip a target day that already has a stretch.</li>
+            <li>8:00 AM empty-week reminder, once per empty span, closed-week mark.</li>
+            <li>Hold mail body includes the customer email.</li>
+            <li>Family confirmation note. Ethan texts himself when a phone number was entered.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Outside v1</h3>
+          <ul>
+            <li>Automatic copy or a usual week that rolls forward on its own.</li>
+            <li>Customer email as the From address.</li>
+            <li>A reminder when next week is fully booked.</li>
+            <li>Changing the lesson and travel rule.</li>
+            <li>Automatic text messages from the site.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Vision</h2>
+      <p>Later, Ethan could copy selected days more than one week ahead, or keep a saved usual week and apply it only when asked.</p>
+    </section>
+
+    <section id="assumptions">
+      <h2>Assumptions</h2>
+      <ul>
+        <li>The current Day / From / To form stays for first fill and one-off days.</li>
+        <li>A one-week view is clearer than the current next-10-days list.</li>
+        <li>The empty-week check runs at 8:00 AM Arizona time.</li>
+        <li>After this brief, design the availability page, then implement.</li>
+        <li>Email confirmation always happens. A text message is sent only when a phone number was entered.</li>
+        <li>The site does not send the text. Ethan texts himself to confirm.</li>
+      </ul>
+    </section>
+  </div>
+</body>
+</html>

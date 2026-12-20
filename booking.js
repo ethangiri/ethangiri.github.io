@@ -497,6 +497,7 @@ function mountPublicCalendar(options) {
         return;
       }
       const body = Object.fromEntries(new FormData(form));
+      const phone = typeof body.phone === "string" ? body.phone.trim() : "";
       const data = await api("/api/bookings", {
         method: "POST",
         json: {
@@ -511,7 +512,9 @@ function mountPublicCalendar(options) {
       });
       hideReserve();
       confirmed.hidden = false;
-      confirmedText.textContent = `${formatSlot(data.booking.startsAt)} is held for ${data.booking.studentName}. Ethan sees the hold on the availability page.`;
+      confirmedText.textContent = phone
+        ? `${formatSlot(data.booking.startsAt)} is held for ${data.booking.studentName}. Ethan was notified. He will confirm by text message.`
+        : `${formatSlot(data.booking.startsAt)} is held for ${data.booking.studentName}. Ethan was notified. He will confirm by email.`;
       if (icsObjectUrl) URL.revokeObjectURL(icsObjectUrl);
       icsObjectUrl = icsUrl(data.booking.startsAt, options.summary);
       icsLink.href = icsObjectUrl;

@@ -32,6 +32,7 @@ test("the subject is the service and Phoenix time, and the child name stays in t
   assert.equal(mail.to, NOTIFY);
   assert.equal(mail.text?.split("\n")[0], "Held, not yet accepted by you.");
   assert.match(mail.text ?? "", /Student: Zelda Q\. Nightingale/);
+  assert.match(mail.text ?? "", /Email: parent@example.com/);
   assert.match(mail.text ?? "", /Topic: not given/);
   assert.match(mail.text ?? "", /Upcoming: 1 of 2/);
   assert.match(mail.text ?? "", /America\/Phoenix/);
@@ -186,6 +187,8 @@ test("a committed hold schedules one plain-text mail and returns 201 before the 
     assert.equal(sent[0].subject, `Clarinet ${formatPhoenixWhen(startsAt)}`);
     assert.equal(sent[0].subject?.includes("Zelda"), false);
     assert.equal(sent[0].replyTo, "parent@example.com");
+    assert.equal(typeof sent[0].from === "object" && sent[0].from && "email" in sent[0].from ? sent[0].from.email : sent[0].from, FROM);
+    assert.match(sent[0].text ?? "", /Email: parent@example.com/);
     assert.match(sent[0].text ?? "", new RegExp(`Booking: ${body.booking.id}`));
     assert.equal(sent[0].text?.includes("text/html"), false);
     const created = logs.lines.map((line) => JSON.parse(line) as { event: string });

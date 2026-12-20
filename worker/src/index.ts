@@ -1,8 +1,11 @@
 import {
+  addDays,
   isBookableInstant,
   isReservableInstant,
   lessonStarts,
+  mondayOf,
   phoenixDateTimeUtc,
+  phoenixParts,
   rangeUtc,
   tooClose,
   BOOKING_LEAD_MS,
@@ -10,6 +13,7 @@ import {
   TRAVEL_MS,
 } from "./time.ts";
 import { deliverHoldMail } from "./hold-mail.ts";
+import { deliverReminderMail } from "./reminder-mail.ts";
 import { turnstileAccepted, type TurnstileResult } from "./turnstile.ts";
 
 class HttpError extends Error {
@@ -241,9 +245,15 @@ async function listAdmin(request: Request, env: Env, url: URL): Promise<Response
         }
       : null,
   }));
+  const from = url.searchParams.get("from") ?? "";
+  const monday = mondayOf(from);
+  const closedRow = monday
+    ? await env.DB.prepare(`SELECT monday FROM closed_weeks WHERE monday = ?1`).bind(monday).first<{ monday: string }>()
+    : null;
   return json(request, {
     slots,
     windows: (windows.results ?? []).map((row) => ({ id: row.id, startsAt: row.starts_at, endsAt: row.ends_at })),
+    closed: Boolean(closedRow),
   });
 }
 
@@ -292,6 +302,104 @@ async function login(request: Request, env: Env): Promise<Response> {
   return json(request, { token: await issueToken(env.ADMIN_PASSWORD) });
 }
 
+const TRAVEL_CONFLICT = "That stretch runs into time you already opened, including the 30 minutes for travel.";
+const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+type WindowInsert = { id: string; startsAt: string; endsAt: string; starts: string[] };
+
+function phoenixToday(now = new Date()): string {
+  const parts = phoenixParts(now);
+  return `${parts.year}-${parts.month}-${parts.day}`;
+}
+
+function requireDate(value: unknown, label: string): string {
+  const date = requireText(value, label, 10);
+  if (!DATE_RE.test(date) || !mondayOf(date)) throw new HttpError(400, `Choose a ${label}.`);
+  return date;
+}
+
+function requireMonday(value: unknown): string {
+  const monday = requireDate(value, "week");
+  if (mondayOf(monday) !== monday) throw new HttpError(400, "Choose a week to show.");
+  return monday;
+}
+
+function shiftIsoDays(iso: string, days: number): string {
+  return new Date(new Date(iso).getTime() + days * 24 * 60 * 60 * 1000).toISOString();
+}
+
+function stretchBookable(startsAt: string, endsAt: string, now = new Date()): boolean {
+  return isBookableInstant(startsAt, now) && new Date(endsAt).getTime() <= now.getTime() + 56 * 24 * 60 * 60 * 1000;
+}
+
+async function dayWindows(env: Env, date: string): Promise<{ id: string; starts_at: string; ends_at: string }[]> {
+  const range = rangeUtc(date, addDays(date, 1) ?? "");
+  if (!range) throw new HttpError(400, "Choose a date.");
+  const windows = await env.DB.prepare(
+    `SELECT id, starts_at, ends_at FROM windows WHERE starts_at >= ?1 AND starts_at < ?2 ORDER BY starts_at`,
+  )
+    .bind(range.start, range.end)
+    .all<{ id: string; starts_at: string; ends_at: string }>();
+  return windows.results ?? [];
+}
+
+async function assertTravelClear(env: Env, starts: string[], extra: string[] = []): Promise<void> {
+  if (!starts.length) return;
+  const lower = new Date(new Date(starts[0]).getTime() - LESSON_MS - TRAVEL_MS).toISOString();
+  const upper = new Date(new Date(starts[starts.length - 1]).getTime() + LESSON_MS + TRAVEL_MS).toISOString();
+  const existing = await env.DB.prepare(`SELECT starts_at FROM slots WHERE starts_at >= ?1 AND starts_at <= ?2`)
+    .bind(lower, upper)
+    .all<{ starts_at: string }>();
+  const nearby = [...(existing.results ?? []).map((row) => row.starts_at), ...extra];
+  for (const start of starts) {
+    for (const other of nearby) {
+      if (tooClose(start, other)) throw new HttpError(409, TRAVEL_CONFLICT);
+    }
+  }
+}
+
+function windowStatements(env: Env, insert: WindowInsert): D1PreparedStatement[] {
+  return [
+    env.DB.prepare(`INSERT INTO windows (id, starts_at, ends_at) VALUES (?1, ?2, ?3)`).bind(
+      insert.id,
+      insert.startsAt,
+      insert.endsAt,
+    ),
+    ...insert.starts.map((start) =>
+      env.DB.prepare(`INSERT INTO slots (id, starts_at, status, window_id) VALUES (?1, ?2, 'open', ?3)`).bind(
+        crypto.randomUUID(),
+        start,
+        insert.id,
+      ),
+    ),
+  ];
+}
+
+async function insertWindow(env: Env, date: string, startMinutes: number, endMinutes: number): Promise<WindowInsert> {
+  const startsAt = phoenixDateTimeUtc(date, startMinutes);
+  const endsAt = phoenixDateTimeUtc(date, endMinutes);
+  if (!startsAt || !endsAt || endMinutes <= startMinutes) {
+    throw new HttpError(400, "Choose a start and end on the same day, in 15-minute steps, between 8:00 AM and 9:00 PM.");
+  }
+  if (!stretchBookable(startsAt, endsAt)) {
+    throw new HttpError(400, "Open free time only for the upcoming weeks, and only for times that have not passed.");
+  }
+  const starts = lessonStarts(startsAt, endsAt);
+  if (starts.length === 0) throw new HttpError(400, "Leave at least one hour in that stretch.");
+  await assertTravelClear(env, starts);
+  const insert = { id: crypto.randomUUID(), startsAt, endsAt, starts };
+  try {
+    await env.DB.batch(windowStatements(env, insert));
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "";
+    if (message.includes("UNIQUE") || message.includes("constraint") || message.includes("travel gap")) {
+      throw new HttpError(409, TRAVEL_CONFLICT);
+    }
+    throw err;
+  }
+  return insert;
+}
+
 async function createWindow(request: Request, env: Env): Promise<Response> {
   await requireAdmin(request, env);
   const body = asRecord(await readJson(request));
@@ -299,52 +407,138 @@ async function createWindow(request: Request, env: Env): Promise<Response> {
   if (typeof body.startMinutes !== "number" || typeof body.endMinutes !== "number") {
     throw new HttpError(400, "Choose a start and end time.");
   }
-  const startsAt = phoenixDateTimeUtc(date, body.startMinutes);
-  const endsAt = phoenixDateTimeUtc(date, body.endMinutes);
-  if (!startsAt || !endsAt || body.endMinutes <= body.startMinutes) {
-    throw new HttpError(400, "Choose a start and end on the same day, in 15-minute steps, between 8:00 AM and 9:00 PM.");
-  }
-  if (!isBookableInstant(startsAt) || new Date(endsAt).getTime() > Date.now() + 56 * 24 * 60 * 60 * 1000) {
-    throw new HttpError(400, "Open free time only for the upcoming weeks, and only for times that have not passed.");
-  }
-  const starts = lessonStarts(startsAt, endsAt);
-  if (starts.length === 0) throw new HttpError(400, "Leave at least one hour in that stretch.");
+  const window = await insertWindow(env, date, body.startMinutes, body.endMinutes);
+  return json(request, { window: { id: window.id, startsAt: window.startsAt, endsAt: window.endsAt, slots: window.starts } }, 201);
+}
 
-  const lower = new Date(new Date(starts[0]).getTime() - LESSON_MS - TRAVEL_MS).toISOString();
-  const upper = new Date(new Date(starts[starts.length - 1]).getTime() + LESSON_MS + TRAVEL_MS).toISOString();
-  const existing = await env.DB.prepare(
-    `SELECT starts_at FROM slots WHERE starts_at >= ?1 AND starts_at <= ?2`,
-  )
-    .bind(lower, upper)
-    .all<{ starts_at: string }>();
-  for (const start of starts) {
-    for (const row of existing.results ?? []) {
-      if (tooClose(start, row.starts_at)) {
-        throw new HttpError(409, "That stretch runs into time you already opened, including the 30 minutes for travel.");
+async function setWeekClosed(request: Request, env: Env, closed: boolean): Promise<Response> {
+  await requireAdmin(request, env);
+  const body = asRecord(await readJson(request));
+  const monday = requireMonday(body.monday);
+  if (closed) {
+    await env.DB.prepare(`INSERT OR IGNORE INTO closed_weeks (monday) VALUES (?1)`).bind(monday).run();
+  } else {
+    await env.DB.prepare(`DELETE FROM closed_weeks WHERE monday = ?1`).bind(monday).run();
+  }
+  return json(request, { monday, closed });
+}
+
+async function copyWindows(request: Request, env: Env): Promise<Response> {
+  await requireAdmin(request, env);
+  const body = asRecord(await readJson(request));
+  if (!Array.isArray(body.dates) || body.dates.length === 0) throw new HttpError(400, "Select at least one day.");
+  const dates = [...new Set(body.dates.map((value) => requireDate(value, "date")))].sort();
+  const copied: string[] = [];
+  const skipped: { date: string; reason: "filled" | "unbookable" }[] = [];
+  const inserts: WindowInsert[] = [];
+  const pendingStarts: string[] = [];
+  const reopen = new Set<string>();
+
+  for (const date of dates) {
+    const dest = addDays(date, 7);
+    if (!dest) throw new HttpError(400, "Choose a date.");
+    const source = await dayWindows(env, date);
+    if (!source.length) continue;
+    const openIds = new Set<string>();
+    for (const window of source) {
+      const open = await env.DB.prepare(`SELECT id FROM slots WHERE window_id = ?1 AND status = 'open' LIMIT 1`)
+        .bind(window.id)
+        .first<{ id: string }>();
+      if (open) openIds.add(window.id);
+    }
+    const toCopy = source.filter((window) => openIds.has(window.id));
+    if (!toCopy.length) continue;
+    if ((await dayWindows(env, dest)).length) {
+      skipped.push({ date, reason: "filled" });
+      continue;
+    }
+    const destInserts: WindowInsert[] = [];
+    let unbookable = false;
+    for (const window of toCopy) {
+      const startsAt = shiftIsoDays(window.starts_at, 7);
+      const endsAt = shiftIsoDays(window.ends_at, 7);
+      if (!stretchBookable(startsAt, endsAt)) {
+        unbookable = true;
+        break;
       }
+      const starts = lessonStarts(startsAt, endsAt);
+      if (!starts.length) {
+        unbookable = true;
+        break;
+      }
+      destInserts.push({ id: crypto.randomUUID(), startsAt, endsAt, starts });
+    }
+    if (unbookable) {
+      skipped.push({ date, reason: "unbookable" });
+      continue;
+    }
+    for (const insert of destInserts) {
+      await assertTravelClear(env, insert.starts, pendingStarts);
+      pendingStarts.push(...insert.starts);
+      inserts.push(insert);
+    }
+    copied.push(date);
+    const sourceMonday = mondayOf(date);
+    const destMonday = mondayOf(dest);
+    if (sourceMonday) reopen.add(sourceMonday);
+    if (destMonday) reopen.add(destMonday);
+  }
+
+  if (inserts.length) {
+    const statements = inserts.flatMap((insert) => windowStatements(env, insert));
+    for (const monday of reopen) {
+      statements.push(env.DB.prepare(`DELETE FROM closed_weeks WHERE monday = ?1`).bind(monday));
+    }
+    try {
+      await env.DB.batch(statements);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "";
+      if (message.includes("UNIQUE") || message.includes("constraint") || message.includes("travel gap")) {
+        throw new HttpError(409, TRAVEL_CONFLICT);
+      }
+      throw err;
     }
   }
 
-  const windowId = crypto.randomUUID();
-  try {
-    await env.DB.batch([
-      env.DB.prepare(`INSERT INTO windows (id, starts_at, ends_at) VALUES (?1, ?2, ?3)`).bind(windowId, startsAt, endsAt),
-      ...starts.map((start) =>
-        env.DB.prepare(`INSERT INTO slots (id, starts_at, status, window_id) VALUES (?1, ?2, 'open', ?3)`).bind(
-          crypto.randomUUID(),
-          start,
-          windowId,
-        ),
-      ),
-    ]);
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "";
-    if (message.includes("UNIQUE") || message.includes("constraint") || message.includes("travel gap")) {
-      throw new HttpError(409, "That stretch runs into time you already opened, including the 30 minutes for travel.");
+  return json(request, { copied, skipped });
+}
+
+async function remindIfEmpty(env: Env): Promise<void> {
+  const today = phoenixToday();
+  const end = addDays(today, 6);
+  const until = addDays(today, 7);
+  if (!end || !until) return;
+  const range = rangeUtc(today, until);
+  if (!range) return;
+  const opened = await env.DB.prepare(`SELECT id FROM windows WHERE starts_at >= ?1 AND starts_at < ?2 LIMIT 1`)
+    .bind(range.start, range.end)
+    .first<{ id: string }>();
+  if (opened) return;
+
+  let allClosed = true;
+  for (let index = 0; index < 7; index += 1) {
+    const day = addDays(today, index);
+    const monday = day ? mondayOf(day) : null;
+    if (!monday) {
+      allClosed = false;
+      break;
     }
-    throw err;
+    const closed = await env.DB.prepare(`SELECT monday FROM closed_weeks WHERE monday = ?1`).bind(monday).first<{ monday: string }>();
+    if (!closed) {
+      allClosed = false;
+      break;
+    }
   }
-  return json(request, { window: { id: windowId, startsAt, endsAt, slots: starts } }, 201);
+  if (allClosed) return;
+
+  const already = await env.DB.prepare(`SELECT check_date FROM empty_reminders WHERE check_date = ?1`)
+    .bind(today)
+    .first<{ check_date: string }>();
+  if (already) return;
+
+  const sent = await deliverReminderMail(env, today, end);
+  if (!sent) return;
+  await env.DB.prepare(`INSERT OR IGNORE INTO empty_reminders (check_date) VALUES (?1)`).bind(today).run();
 }
 
 async function deleteWindow(request: Request, env: Env, rawId: string): Promise<Response> {
@@ -556,6 +750,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (path === "/api/admin/login" && request.method === "POST") return login(request, env);
   if (path === "/api/admin/slots" && request.method === "GET") return listAdmin(request, env, url);
   if (path === "/api/admin/windows" && request.method === "POST") return createWindow(request, env);
+  if (path === "/api/admin/windows/copy" && request.method === "POST") return copyWindows(request, env);
+  if (path === "/api/admin/weeks/close" && request.method === "POST") return setWeekClosed(request, env, true);
+  if (path === "/api/admin/weeks/reopen" && request.method === "POST") return setWeekClosed(request, env, false);
   if (request.method === "DELETE" && path.startsWith("/api/admin/windows/")) {
     return deleteWindow(request, env, path.slice("/api/admin/windows/".length));
   }
@@ -575,6 +772,14 @@ export default {
       const message = err instanceof Error ? err.message : "unknown";
       console.log(JSON.stringify({ event: "error", message }));
       return json(request, { error: "Something went wrong. Try again." }, 500);
+    }
+  },
+  async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
+    try {
+      await remindIfEmpty(env);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "unknown";
+      console.log(JSON.stringify({ event: "error", message }));
     }
   },
 } satisfies ExportedHandler<Env>;

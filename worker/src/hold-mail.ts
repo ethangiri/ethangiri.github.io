@@ -31,6 +31,7 @@ export function composeHoldMail(notice: HoldNotice, notifyEmail: string, fromEma
     "Held, not yet accepted by you.",
     `When: ${when} (America/Phoenix)`,
     `Student: ${notice.studentName}`,
+    `Email: ${notice.email}`,
     `Service: ${service}`,
     `Phone: ${phone}`,
     `Topic: ${topic}`,

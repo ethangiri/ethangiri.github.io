@@ -156,6 +156,15 @@ export function addDays(date: string, days: number): string | null {
   return `${parts.year}-${parts.month}-${parts.day}`;
 }
 
+/** Arizona Monday of the week that contains this date. Week keys use YYYY-MM-DD. */
+export function mondayOf(date: string): string | null {
+  const midnight = phoenixMidnightUtc(date);
+  if (!midnight) return null;
+  const weekday = new Date(midnight).getUTCDay();
+  const offset = weekday === 0 ? -6 : 1 - weekday;
+  return addDays(date, offset);
+}
+
 export function isBookableInstant(iso: string, now = new Date()): boolean {
   const time = new Date(iso).getTime();
   if (Number.isNaN(time)) return false;
