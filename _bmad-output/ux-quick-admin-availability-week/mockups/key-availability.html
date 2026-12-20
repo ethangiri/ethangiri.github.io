@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Availability week mockup — Ethan Giri</title>
+  <!-- EXPERIENCE.md: WK-1 week bar, WK-3 day select, WK-4 copy, WK-5 closed week, WK-7 family note.
+       DESIGN.md: surface #0c0b0a, ink #f6f1e7, primary #e4c48a, square corners, outline open / filled reserved. -->
+  <style>
+    :root {
+      --bg: #0c0b0a;
+      --bg-2: #161310;
+      --surface: rgba(246, 241, 231, 0.05);
+      --border: rgba(246, 241, 231, 0.14);
+      --border-strong: rgba(246, 241, 231, 0.28);
+      --text: #f6f1e7;
+      --text-soft: #c8bfb2;
+      --text-dim: #9a9084;
+      --brass: #e4c48a;
+      --brass-2: #f0d7a8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Avenir Next", "Helvetica Neue", "Segoe UI", sans-serif;
+      background: #070605;
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .toolbar {
+      position: sticky; top: 0; z-index: 5;
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      padding: 10px 16px;
+      background: #11100e;
+      border-bottom: 1px solid var(--border);
+    }
+    .toolbar p { color: var(--text-dim); font-size: 0.78rem; margin-right: 8px; }
+    .toolbar button, .toolbar select {
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.82rem;
+    }
+    .toolbar button[aria-pressed="true"] { border-color: var(--brass); color: var(--brass); }
+    .stage { padding: 24px 16px 48px; display: flex; justify-content: center; }
+    .device {
+      width: min(1080px, 100%);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      min-height: 720px;
+    }
+    .device.phone { width: 390px; max-width: 100%; }
+    .wrap { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    .device.phone .wrap { padding: 0 16px; }
+    nav { border-bottom: 1px solid var(--border); }
+    .nav-inner { display: flex; justify-content: space-between; align-items: center; min-height: 56px; }
+    .brand { letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.78rem; color: var(--text-soft); }
+    .hero { padding: 36px 0 12px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-size: 0.72rem; font-weight: 600; letter-spacing: 0.16em;
+      text-transform: uppercase; color: var(--brass);
+    }
+    .eyebrow::before { content: ""; width: 18px; height: 1px; background: var(--brass); }
+    h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); font-weight: 800; letter-spacing: -0.03em; margin-top: 10px; }
+    .lead { color: var(--text-soft); margin-top: 12px; max-width: 36rem; }
+    section.page { padding: 20px 0 40px; }
+    .add-stretch { display: grid; grid-template-columns: 1.4fr 1fr 1fr auto; gap: 12px; align-items: end; margin-bottom: 16px; }
+    .device.phone .add-stretch { grid-template-columns: 1fr; }
+    label { display: block; font-size: 0.88rem; color: var(--text-soft); font-weight: 600; }
+    input, select {
+      width: 100%; margin-top: 6px; min-height: 44px; padding: 10px 12px;
+      border: 1px solid var(--border-strong); background: var(--bg-2); color: var(--text); font: inherit;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 44px; padding: 10px 16px; border: 1px solid transparent;
+      font: inherit; font-weight: 700; font-size: 0.78rem;
+      letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
+    }
+    .btn-primary { background: var(--brass); color: #1a140c; }
+    .btn-primary:hover { background: var(--brass-2); }
+    .btn-ghost { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.small { min-height: 44px; padding: 8px 12px; font-size: 0.78rem; }
+    .week-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin: 8px 0 12px; }
+    .week-bar h3 { font-size: 1.15rem; text-align: center; }
+    .week-bar .btn:first-child { justify-self: start; }
+    .week-bar .btn:last-child { justify-self: end; }
+    .device.phone .week-bar {
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas: "label label" "prev next";
+    }
+    .device.phone .week-bar h3 { grid-area: label; font-size: 1.05rem; }
+    .device.phone .week-bar .btn:first-child { grid-area: prev; }
+    .device.phone .week-bar .btn:last-child { grid-area: next; }
+    .legend { color: var(--text-dim); font-size: 0.88rem; margin-bottom: 16px; }
+    .msg { margin: 12px 0; color: var(--text-soft); }
+    .msg.error { color: #fda4af; }
+    .msg.ok { color: var(--brass); }
+    .banner {
+      border: 1px solid var(--brass); padding: 12px 14px; margin-bottom: 16px; color: var(--text);
+    }
+    .day-list { display: flex; flex-direction: column; gap: 18px; }
+    .day-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
+    .day-head h4 { font-size: 0.98rem; }
+    .day.past { opacity: 0.45; }
+    .pick { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--text-soft); font-size: 0.82rem; }
+    .pick input { width: 20px; height: 20px; margin: 0; accent-color: var(--brass); }
+    .stretch { border-top: 1px solid var(--border); padding: 12px 0; }
+    .stretch-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+    .hour-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .slot {
+      min-height: 44px; min-width: 88px; padding: 10px 12px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid transparent; font-size: 0.78rem; font-weight: 600;
+    }
+    .slot.open { border-color: var(--brass); color: var(--text); }
+    .slot.booked { background: rgba(228,196,138,0.28); color: var(--text); }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+    .family { display: none; }
+    body[data-surface="family"] .admin { display: none; }
+    body[data-surface="family"] .family { display: block; }
+    .confirm { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .hidden { display: none !important; }
+    :focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+    @media (max-width: 700px) {
+      .wrap, .device.phone .wrap { padding: 0 16px; }
+      .add-stretch, .device .add-stretch { grid-template-columns: 1fr; }
+      .week-bar, .device .week-bar {
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas: "label label" "prev next";
+      }
+      .week-bar h3, .device .week-bar h3 { grid-area: label; grid-column: auto; font-size: 1.05rem; }
+      .week-bar .btn:first-child, .device .week-bar .btn:first-child { grid-area: prev; }
+      .week-bar .btn:last-child, .device .week-bar .btn:last-child { grid-area: next; }
+      h1 { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body data-surface="admin" data-state="populated">
+  <div class="toolbar">
+    <p>Mockup</p>
+    <button type="button" data-viewport="desktop" aria-pressed="true">Desktop</button>
+    <button type="button" data-viewport="phone" aria-pressed="false">Phone</button>
+    <label>State
+      <select id="statePick">
+        <option value="populated">Populated week</option>
+        <option value="empty">Empty week</option>
+        <option value="closed">Closed week</option>
+        <option value="skip">Copy skip</option>
+        <option value="loading">Loading</option>
+        <option value="error">Error</option>
+        <option value="family-email">Family, email only</option>
+        <option value="family-phone">Family, with phone</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="stage">
+    <div class="device" id="device">
+      <div class="admin">
+        <nav>
+          <div class="wrap nav-inner">
+            <span class="brand">Home</span>
+            <span class="brand">Availability</span>
+          </div>
+        </nav>
+        <header class="hero">
+          <div class="wrap">
+            <span class="eyebrow">Availability</span>
+            <h1>Open the time you can teach.</h1>
+            <p class="lead">Add a stretch of free time, or copy selected days to next week. Next week stays empty until you do. Times are Arizona time.</p>
+          </div>
+        </header>
+        <section class="page">
+          <div class="wrap">
+            <form class="add-stretch" id="addForm">
+              <label>Day
+                <select id="daySelect">
+                  <option>Thursday, Dec 17</option>
+                  <option>Friday, Dec 18</option>
+                  <option>Saturday, Dec 19</option>
+                  <option>Sunday, Dec 20</option>
+                </select>
+              </label>
+              <label>From
+                <select><option>3:15 PM</option></select>
+              </label>
+              <label>To
+                <select><option>5:45 PM</option></select>
+              </label>
+              <button type="submit" class="btn btn-primary">Add free time</button>
+            </form>
+            <p class="msg" id="status" role="status">4 open, 1 reserved this week.</p>
+            <p class="legend">A stretch from 3:15–5:45 PM becomes 3:15–4:15 and 4:45–5:45. An outline is open. A filled hour is reserved.</p>
+            <div class="week-bar">
+              <button type="button" class="btn btn-ghost small" id="prevWeek">Previous</button>
+              <h3 id="weekLabel">Dec 14 – Dec 20</h3>
+              <button type="button" class="btn btn-ghost small" id="nextWeek">Next</button>
+            </div>
+            <div class="banner hidden" id="closedBanner">This week is closed.</div>
+            <div class="day-list" id="days"></div>
+            <div class="actions">
+              <button type="button" class="btn btn-primary" id="copyBtn" disabled>Copy selected days to next week</button>
+              <button type="button" class="btn btn-ghost" id="closeBtn">Mark this week closed</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="family">
+        <nav>
+          <div class="wrap nav-inner">
+            <span class="brand">Home</span>
+            <span class="brand">Clarinet</span>
+          </div>
+        </nav>
+        <header class="hero">
+          <div class="wrap">
+            <span class="eyebrow">Clarinet lessons</span>
+            <h1>Hold an hour.</h1>
+            <p class="lead">Each button is a 1-hour lesson. The space between them is Ethan’s travel time.</p>
+          </div>
+        </header>
+        <section class="page">
+          <div class="wrap">
+            <div class="confirm">
+              <h3>You're booked</h3>
+              <p class="msg ok" id="familyNote" role="status"></p>
+              <div class="actions">
+                <button type="button" class="btn btn-primary">Add to calendar</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const weeks = {
+      current: {
+        label: "Dec 14 – Dec 20",
+        days: [
+          { name: "Monday, Dec 14", past: true, stretches: [] },
+          { name: "Tuesday, Dec 15", past: true, stretches: [] },
+          { name: "Wednesday, Dec 16", past: true, stretches: [] },
+          { name: "Thursday, Dec 17", stretches: [{ span: "3:15–5:45 PM", hours: [
+            { kind: "open", text: "3:15–4:15 PM" },
+            { kind: "booked", text: "4:45–5:45 PM Maya" }
+          ]}] },
+          { name: "Friday, Dec 18", stretches: [{ span: "4:00–5:00 PM", hours: [
+            { kind: "open", text: "4:00–5:00 PM" }
+          ]}] },
+          { name: "Saturday, Dec 19", stretches: [] },
+          { name: "Sunday, Dec 20", stretches: [] }
+        ]
+      },
+      nextEmpty: {
+        label: "Dec 21 – Dec 27",
+        days: [
+          { name: "Monday, Dec 21", stretches: [] },
+          { name: "Tuesday, Dec 22", stretches: [] },
+          { name: "Wednesday, Dec 23", stretches: [] },
+          { name: "Thursday, Dec 24", stretches: [] },
+          { name: "Friday, Dec 25", stretches: [] },
+          { name: "Saturday, Dec 26", stretches: [] },
+          { name: "Sunday, Dec 27", stretches: [] }
+        ]
+      },
+      nextSkip: {
+        label: "Dec 21 – Dec 27",
+        days: [
+          { name: "Monday, Dec 21", stretches: [{ span: "3:00–4:00 PM", hours: [{ kind: "open", text: "3:00–4:00 PM" }] }] },
+          { name: "Tuesday, Dec 22", stretches: [] },
+          { name: "Wednesday, Dec 23", stretches: [] },
+          { name: "Thursday, Dec 24", stretches: [{ span: "3:15–5:45 PM", hours: [
+            { kind: "open", text: "3:15–4:15 PM" },
+            { kind: "open", text: "4:45–5:45 PM" }
+          ]}] },
+          { name: "Friday, Dec 25", stretches: [{ span: "4:00–5:00 PM", hours: [
+            { kind: "open", text: "4:00–5:00 PM" }
+          ]}] },
+          { name: "Saturday, Dec 26", stretches: [] },
+          { name: "Sunday, Dec 27", stretches: [] }
+        ]
+      }
+    };
+
+    const daysEl = document.getElementById("days");
+    const statusEl = document.getElementById("status");
+    const copyBtn = document.getElementById("copyBtn");
+    const closeBtn = document.getElementById("closeBtn");
+    const banner = document.getElementById("closedBanner");
+    const weekLabel = document.getElementById("weekLabel");
+    const device = document.getElementById("device");
+    let weekKey = "current";
+    let closed = false;
+    let selected = new Set();
+
+    function hasFreeTime(day) {
+      return day.stretches.some((stretch) => stretch.hours.some((hour) => hour.kind === "open"));
+    }
+
+    function renderDays() {
+      const week = weeks[weekKey];
+      weekLabel.textContent = week.label;
+      const daySelect = document.getElementById("daySelect");
+      daySelect.replaceChildren();
+      week.days.filter((day) => !day.past).forEach((day) => {
+        const option = document.createElement("option");
+        option.textContent = day.name;
+        daySelect.append(option);
+      });
+      daysEl.replaceChildren();
+      week.days.forEach((day, index) => {
+        const section = document.createElement("section");
+        section.className = "day" + (day.past ? " past" : "");
+        const head = document.createElement("div");
+        head.className = "day-head";
+        const title = document.createElement("h4");
+        title.textContent = day.name;
+        head.append(title);
+        if (!day.past && hasFreeTime(day) && !closed) {
+          const pick = document.createElement("label");
+          pick.className = "pick";
+          const box = document.createElement("input");
+          box.type = "checkbox";
+          box.checked = selected.has(index);
+          box.addEventListener("change", () => {
+            if (box.checked) selected.add(index); else selected.delete(index);
+            copyBtn.disabled = selected.size === 0 || closed;
+          });
+          pick.append(box, document.createTextNode("Copy this day"));
+          head.append(pick);
+        }
+        section.append(head);
+        if (!day.stretches.length) {
+          const empty = document.createElement("p");
+          empty.className = "legend";
+          empty.textContent = "No free time yet.";
+          section.append(empty);
+        } else {
+          day.stretches.forEach((stretch) => {
+            const box = document.createElement("div");
+            box.className = "stretch";
+            const stretchHead = document.createElement("div");
+            stretchHead.className = "stretch-head";
+            const span = document.createElement("strong");
+            span.textContent = stretch.span;
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "btn btn-ghost small";
+            remove.textContent = "Remove";
+            stretchHead.append(span, remove);
+            const chips = document.createElement("div");
+            chips.className = "hour-chips";
+            stretch.hours.forEach((hour) => {
+              const chip = document.createElement(hour.kind === "booked" ? "button" : "span");
+              chip.className = "slot " + hour.kind;
+              chip.textContent = hour.text;
+              chips.append(chip);
+            });
+            box.append(stretchHead, chips);
+            section.append(box);
+          });
+        }
+        daysEl.append(section);
+      });
+      copyBtn.disabled = selected.size === 0 || closed;
+    }
+
+    function setAdminChrome() {
+      banner.classList.toggle("hidden", !closed);
+      closeBtn.textContent = closed ? "Reopen this week" : "Mark this week closed";
+      document.getElementById("addForm").querySelectorAll("select, button").forEach((el) => {
+        el.disabled = closed;
+      });
+    }
+
+    function applyState(state) {
+      document.body.dataset.state = state;
+      selected = new Set();
+      closed = false;
+      weekKey = "current";
+      document.body.dataset.surface = state.startsWith("family") ? "family" : "admin";
+      if (state === "family-email") {
+        document.getElementById("familyNote").textContent = "Thursday, Dec 17, 4:00–5:00 PM is held for Maya. Ethan was notified. He will confirm by email.";
+        return;
+      }
+      if (state === "family-phone") {
+        document.getElementById("familyNote").textContent = "Thursday, Dec 17, 4:00–5:00 PM is held for Maya. Ethan was notified. He will confirm by email and by text message.";
+        return;
+      }
+      if (state === "loading") {
+        statusEl.className = "msg";
+        statusEl.textContent = "Loading your hours…";
+        daysEl.replaceChildren();
+        weekLabel.textContent = "Dec 14 – Dec 20";
+        setAdminChrome();
+        copyBtn.disabled = true;
+        return;
+      }
+      if (state === "error") {
+        statusEl.className = "msg error";
+        statusEl.textContent = "Could not load hours. Try again.";
+        weekKey = "current";
+        renderDays();
+        setAdminChrome();
+        return;
+      }
+      if (state === "empty") {
+        weekKey = "nextEmpty";
+        statusEl.className = "msg";
+        statusEl.textContent = "No free time this week.";
+        renderDays();
+        setAdminChrome();
+        return;
+      }
+      if (state === "closed") {
+        weekKey = "nextEmpty";
+        closed = true;
+        statusEl.className = "msg";
+        statusEl.textContent = "No free time this week.";
+        renderDays();
+        setAdminChrome();
+        return;
+      }
+      if (state === "skip") {
+        weekKey = "nextSkip";
+        statusEl.className = "msg ok";
+        statusEl.textContent = "Copied Thursday and Friday. Skipped Monday: that day already has a stretch.";
+        renderDays();
+        setAdminChrome();
+        return;
+      }
+      statusEl.className = "msg";
+      statusEl.textContent = "4 open, 1 reserved this week.";
+      renderDays();
+      setAdminChrome();
+    }
+
+    document.querySelectorAll("[data-viewport]").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll("[data-viewport]").forEach((item) => item.setAttribute("aria-pressed", "false"));
+        button.setAttribute("aria-pressed", "true");
+        device.classList.toggle("phone", button.dataset.viewport === "phone");
+      });
+    });
+    document.getElementById("statePick").addEventListener("change", (event) => applyState(event.target.value));
+    document.getElementById("prevWeek").addEventListener("click", () => {
+      weekKey = "current";
+      selected = new Set();
+      applyState(closed ? "closed" : "populated");
+      document.getElementById("statePick").value = "populated";
+    });
+    document.getElementById("nextWeek").addEventListener("click", () => {
+      document.getElementById("statePick").value = "empty";
+      applyState("empty");
+    });
+    copyBtn.addEventListener("click", () => {
+      if (!selected.size) return;
+      document.getElementById("statePick").value = "skip";
+      applyState("skip");
+    });
+    closeBtn.addEventListener("click", () => {
+      if (closed) {
+        document.getElementById("statePick").value = weekKey === "nextEmpty" ? "empty" : "populated";
+        applyState(document.getElementById("statePick").value);
+        return;
+      }
+      document.getElementById("statePick").value = "closed";
+      applyState("closed");
+    });
+    document.getElementById("addForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      statusEl.className = "msg ok";
+      statusEl.textContent = "Saving…";
+    });
+
+    const params = new URLSearchParams(location.search);
+    if (params.get("viewport") === "phone") {
+      device.classList.add("phone");
+      document.querySelectorAll("[data-viewport]").forEach((item) => {
+        item.setAttribute("aria-pressed", item.dataset.viewport === "phone" ? "true" : "false");
+      });
+    }
+    const startState = params.get("state") || "populated";
+    document.getElementById("statePick").value = startState;
+    applyState(startState);
+  </script>
+</body>
+</html>
